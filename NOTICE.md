@@ -9,3 +9,7 @@ MIT notice is included in [internal/core/LICENSE-MTG](internal/core/LICENSE-MTG)
 
 The QR encoder's bundled notices are in
 [web/vendor/QR-CODE-NOTICE.txt](web/vendor/QR-CODE-NOTICE.txt).
+
+The panel bundles Inter and Vazirmatn under the SIL Open Font License 1.1.
+See the [Inter license](web/vendor/fonts/Inter-OFL.txt) and the
+[Vazirmatn license](web/vendor/fonts/Vazirmatn-OFL.txt).

@@ -90,8 +90,12 @@ func pruneTraffic(traffic map[string]counts, date string) {
 
 func (s *Store) routes() *http.ServeMux {
 	mux := http.NewServeMux()
+	var monitor hostMonitor
 	mux.HandleFunc("GET /api/state", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, s.snapshot())
+	})
+	mux.HandleFunc("GET /api/server-metrics", func(w http.ResponseWriter, _ *http.Request) {
+		writeJSON(w, http.StatusOK, monitor.snapshot())
 	})
 	mux.HandleFunc("POST /api/users", s.editUser)
 	mux.HandleFunc("PATCH /api/users/{id}", s.editUser)

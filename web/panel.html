@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>TELYX Panel</title>
+<link rel="stylesheet" href="/vendor/panel-fonts.css" />
 <style>
   :root {
     --bg: #f3f5fa; --surface: #ffffff; --surface-2: #f7f8fc; --border: #e3e7f1;
@@ -15,7 +16,7 @@
     --ring: 0 0 0 4px rgba(15,157,138,.18);
     --radius: 16px;
     --font-fa: "Vazirmatn", Tahoma, sans-serif;
-    --font-en: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-en: "Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   body.dark {
     --bg: #0a0f1d; --surface: #111a2d; --surface-2: #16213a; --border: #22304f;
@@ -415,6 +416,12 @@
   .ver-link:hover { background: rgba(255,255,255,.06); color: #fff; }
   .ver-link svg { width: 17px; height: 17px; flex: none; }
   .ver-link svg:last-child { width: 13px; height: 13px; opacity: .55; }
+  .resource-links { display: grid; gap: 7px; }
+  .resource-link { margin: 0; min-height: 40px; border: 1px solid rgba(255,255,255,.10); background: rgba(255,255,255,.04); }
+  .resource-link:hover { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.20); color: #fff; }
+  .resource-link svg { stroke-linecap: round; stroke-linejoin: round; }
+  .resource-link.donate-link { color: #b5eee4; border-color: rgba(45,212,191,.27); background: rgba(20,184,166,.09); }
+  .resource-link.donate-link:hover { background: rgba(20,184,166,.18); border-color: rgba(45,212,191,.50); }
   .ver-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) {
     aside#sidebar, .scrim { transition: none !important; }
@@ -495,6 +502,61 @@ body.dark #page-dashboard .kpi{background:linear-gradient(145deg,var(--tile),col
 @media(max-width:1180px){#page-dashboard .grid-2,#page-dashboard .grid-2b{grid-template-columns:1fr}#page-dashboard .donut-wrap{flex-direction:row}#page-dashboard .legend{flex:1}}
 @media(max-width:560px){#page-dashboard .kpi{min-height:150px;padding:17px}#page-dashboard .grid-2>.card:first-child,#page-dashboard .grid-2>.card:nth-child(2),#page-dashboard .grid-2b>.card{padding:16px;min-height:0}#page-dashboard .donut-wrap{flex-direction:column}#page-dashboard #chartDash{height:200px}#page-dashboard .kpi .val{font-size:30px}}
 
+#monitor {
+  --monitor-blue: #65abff;
+  --monitor-teal: #63d8cb;
+  margin-bottom: 24px;
+  padding: clamp(14px, 2.4vw, 30px);
+  color: #ecf3ff;
+  background: #0c1320;
+  border: 1px solid #29384a;
+  border-radius: 20px;
+  text-align: start;
+}
+.mon-head, .mon-top, .mon-summary, .mon-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mon-head { justify-content: space-between; margin-bottom: 22px; }
+#monitor .mon-host { margin: 0; font-size: clamp(23px, 3vw, 34px); line-height: 1.35; overflow-wrap: anywhere; }
+.mon-kicker, .mon-meta, .mon-detail dt { color: #a7bacf; font-size: 12px; }
+.mon-kicker { margin-bottom: 4px; }
+.mon-status { color: #b3c5da; font-size: 12px; }
+.mon-status i { width: 7px; height: 7px; border-radius: 50%; background: #dfa864; }
+.mon-status.live i { background: var(--monitor-teal); }
+.mon-grid, .mon-lower { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.mon-lower { margin-top: 12px; grid-template-columns: 1.15fr 1fr; }
+.mon-tile { min-width: 0; padding: 18px; background: #131e2d; border: 1px solid #2a384a; border-radius: 15px; }
+.mon-top { justify-content: space-between; color: #c4d2e3; font-size: 13px; font-weight: 650; }
+.mon-top h4 { margin: 0; font: inherit; }
+.mon-code { color: var(--monitor-blue); font: 11px monospace; letter-spacing: 1px; }
+.mon-value { font-size: clamp(26px, 3vw, 39px); line-height: 1.45; letter-spacing: -1.3px; }
+.mon-value, .mon-summary strong, .mon-detail dd { font-variant-numeric: tabular-nums; }
+.mon-chart { display: block; width: 100%; height: 50px; margin: 10px 0; background: linear-gradient(#21374f, #131e2d); }
+.mon-summary { justify-content: space-between; color: #a7bacf; font-size: 11px; }
+.mon-detail { display: grid; grid-template-columns: 1fr minmax(0, 1.4fr); gap: 0 8px; margin: 10px 0 0; }
+.mon-detail > * { padding: 9px 0; border-bottom: 1px solid #293749; }
+.mon-detail dd { margin: 0; text-align: end; overflow-wrap: anywhere; font-size: 13px; }
+.mon-net .mon-chart { height: 92px; }
+.mon-net strong { display: block; color: #e6eef9; font-size: 20px; }
+.mon-net .mon-summary { margin-top: 14px; }
+.mon-rx { color: var(--monitor-blue); }
+.mon-tx { color: var(--monitor-teal); }
+.mon-btn { padding: 5px 10px; color: #daebff; background: #1c2a3c; border: 1px solid #354960; border-radius: 8px; cursor: pointer; font: inherit; }
+.mon-btn:hover { background: #263a51; }
+.mon-btn:focus-visible { outline: 2px solid var(--monitor-blue); outline-offset: 3px; }
+.mon-note { margin: 0 0 12px; color: #f2c089; font-size: 13px; }
+.proxy-overview-title { margin-bottom: 12px; }
+@media(max-width:1100px) { .mon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media(max-width:700px) { .mon-lower { grid-template-columns: 1fr; } }
+@media(max-width:520px) {
+  .mon-grid { grid-template-columns: 1fr; }
+  .mon-head { gap: 12px; }
+  .mon-tile { padding: 16px; }
+  .mon-chart { height: 40px; }
+}
 
 /* Keep language controls in a constant physical position across locales. */
 .topbar{direction:ltr}
@@ -627,11 +689,22 @@ body.dark #page-dashboard .kpi{background:linear-gradient(145deg,var(--tile),col
         <span data-t="btn.logout"></span>
       </button>
     </div>
-    <div class="ver-link version-display">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9.5V6.4L12 3l9 3.4v11.2L12 21l-9-3.4V9.5zM3 6.4l9 3.8 9-3.8M12 10.2V21"/></svg>
-      <span data-t="foot.version">نسخه</span>
-      <span class="spacer"></span>
-      <span class="num" id="versionLabel">—</span>
+    <div class="resource-links">
+      <a class="ver-link resource-link donate-link" href="https://nowpayments.io/donation/TELYXPanel" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+        <span data-t="foot.donate">حمایت مالی</span><span class="spacer"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+      </a>
+      <a class="ver-link resource-link" href="https://github.com/vexrondev/TELYX-Panel#readme" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 7c-3-3-7-3-10-2v15c3-1 7-1 10 2 3-3 7-3 10-2V5c-3-1-7-1-10 2Zm0 0v15"/></svg>
+        <span data-t="foot.docs">مستندات</span><span class="spacer"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+      </a>
+      <a class="ver-link" id="verLink" href="https://github.com/vexrondev/TELYX-Panel" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.37.5 0 5.78 0 12.292c0 5.211 3.438 9.63 8.205 11.188.6.111.82-.254.82-.567 0-.28-.01-1.022-.015-2.005-3.338.711-4.042-1.582-4.042-1.582-.546-1.361-1.335-1.723-1.335-1.723-1.087-.733.084-.718.084-.718 1.204.084 1.837 1.222 1.837 1.222 1.07 1.8 2.809 1.28 3.495.978.108-.76.417-1.28.76-1.574-2.665-.297-5.466-1.31-5.466-5.83 0-1.288.46-2.34 1.214-3.165-.12-.3-.52-1.5.12-3.12 0 0 1.005-.316 3.3 1.209a11.7 11.7 0 0 1 3-.399c1.02.005 2.045.136 3 .399 2.29-1.525 3.3-1.209 3.3-1.209.64 1.62.24 2.82.12 3.12.76.825 1.21 1.877 1.21 3.165 0 4.53-2.805 5.528-5.478 5.82.43.367.815 1.09.815 2.195 0 1.585-.015 2.863-.015 3.252 0 .316.215.684.825.566C20.565 21.917 24 17.5 24 12.292 24 5.78 18.627.5 12 .5z"/></svg>
+        <bdi class="num" id="versionLabel">—</bdi><span class="spacer"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+      </a>
     </div>
   </aside>
 
@@ -661,6 +734,42 @@ body.dark #page-dashboard .kpi{background:linear-gradient(145deg,var(--tile),col
 
     <!-- ---------- DASHBOARD ---------- -->
     <section class="page" id="page-dashboard">
+      <section id="monitor" aria-labelledby="monHost">
+        <header class="mon-head">
+          <div>
+            <div class="mon-kicker" data-t="mon.title"></div>
+            <h3 class="mon-host" id="monHost"><bdi id="monHostName"></bdi></h3>
+          </div>
+          <div class="mon-status" id="monStatus">
+            <i aria-hidden="true"></i>
+            <span id="monStatusText"></span>
+            <button type="button" class="mon-btn" id="monRefresh" data-t="mon.refresh"></button>
+          </div>
+        </header>
+        <p class="mon-note" role="status" id="monNote" hidden></p>
+        <div class="mon-grid" id="monGrid"></div>
+        <div class="mon-lower">
+          <article class="mon-tile mon-net">
+            <div class="mon-top"><h4 data-t="mon.network"></h4><bdi class="mon-code" dir="ltr">NET I/O</bdi></div>
+            <div class="mon-summary">
+              <div><span class="mon-rx" data-t="mon.rx"></span><strong><bdi dir="ltr" id="monRx"></bdi></strong></div>
+              <div><span class="mon-tx" data-t="mon.tx"></span><strong><bdi dir="ltr" id="monTx"></bdi></strong></div>
+            </div>
+            <div id="monNetworkChart"></div>
+            <small class="mon-meta" data-t="mon.history"></small>
+          </article>
+          <article class="mon-tile">
+            <div class="mon-top"><h4 data-t="mon.details"></h4><bdi class="mon-code" dir="ltr">SYSTEM</bdi></div>
+            <dl class="mon-detail">
+              <dt data-t="mon.os"></dt><dd><bdi id="monOS"></bdi></dd>
+              <dt data-t="mon.kernel"></dt><dd><bdi id="monKernel"></bdi></dd>
+              <dt data-t="mon.model"></dt><dd><bdi id="monModel"></bdi></dd>
+              <dt data-t="mon.uptime"></dt><dd><bdi id="monUptime"></bdi></dd>
+            </dl>
+          </article>
+        </div>
+      </section>
+      <h3 class="proxy-overview-title" data-t="dash.proxy"></h3>
       <div class="grid-kpi" id="kpis"></div>
       <div class="grid-2">
         <div class="card">
@@ -942,8 +1051,20 @@ const DICT = {
     'nav.dashboard': 'داشبورد', 'nav.users': 'کاربران', 'nav.sponsors': 'کانال‌های اسپانسری',
     'nav.traffic': 'ترافیک', 'nav.servers': 'ربات تلگرام', 'nav.logs': 'گزارش ممیزی', 'nav.settings': 'تنظیمات',
     'pw.label': 'قدرت گرفته از', 'foot.uptime': 'آپ‌تایم:', 'foot.version': 'نسخه',
+    'foot.donate': 'حمایت مالی', 'foot.docs': 'مستندات', 'foot.github': 'مشاهدهٔ پروژه در گیت‌هاب',
     'search.ph': 'جستجو…', 'theme.toggle': 'تغییر تم',
-    'page.dashboard.sub': 'خلاصه‌ی وضعیت امروز',
+    'page.dashboard.sub': 'پایش زندهٔ منابع و مشخصات سرور',
+    'dash.proxy': 'نمای کلی پروکسی',
+    'mon.title': 'پایش منابع سرور', 'mon.overview': 'وضعیت سرور',
+    'mon.loading': 'در حال دریافت آمار…', 'mon.lastSample': 'آخرین نمونه {time}',
+    'mon.offline': 'آمار سرور در دسترس نیست.', 'mon.stale': 'آخرین آمار دریافت‌شده نمایش داده می‌شود.',
+    'mon.refresh': 'تازه‌سازی',
+    'mon.cpu': 'پردازنده', 'mon.threads': '{count} پردازندهٔ منطقی', 'mon.ram': 'حافظه',
+    'mon.swap': 'حافظهٔ مبادله', 'mon.noSwap': 'بدون فضای مبادله', 'mon.disk': 'دیسک ریشه',
+    'mon.average': 'میانگین', 'mon.peak': 'اوج', 'mon.network': 'ترافیک شبکه',
+    'mon.rx': 'دریافت', 'mon.tx': 'ارسال', 'mon.history': 'بازهٔ نمودارها و میانگین‌ها: دو دقیقهٔ اخیر',
+    'mon.details': 'مشخصات سرور', 'mon.os': 'سیستم‌عامل', 'mon.kernel': 'هسته / معماری',
+    'mon.model': 'مدل پردازنده', 'mon.uptime': 'زمان روشن بودن',
     'page.users.sub': 'مدیریت پروکسی‌ها، سهمیه‌ها و کانال‌های اسپانسری',
     'page.sponsors.sub': 'کانال‌های اسپانسری و تگ‌های @MTProxybot',
     'page.traffic.sub': 'تحلیل ترافیک و پرمصرف‌ترین کاربران',
@@ -1044,8 +1165,20 @@ const DICT = {
     'nav.dashboard': 'Dashboard', 'nav.users': 'Users', 'nav.sponsors': 'Sponsored Channels',
     'nav.traffic': 'Traffic', 'nav.servers': 'Telegram Bot', 'nav.logs': 'Audit Log', 'nav.settings': 'Settings',
     'pw.label': 'Powered by', 'foot.uptime': 'Uptime:', 'foot.version': 'Version',
+    'foot.donate': 'Donate', 'foot.docs': 'Documentation', 'foot.github': 'View project on GitHub',
     'search.ph': 'Search…', 'theme.toggle': 'Toggle theme',
-    'page.dashboard.sub': "Today's overview",
+    'page.dashboard.sub': 'Live server resources and specifications',
+    'dash.proxy': 'Proxy overview',
+    'mon.title': 'Server monitor', 'mon.overview': 'Server overview',
+    'mon.loading': 'Loading metrics…', 'mon.lastSample': 'Last sample {time}',
+    'mon.offline': 'Server metrics are unavailable.', 'mon.stale': 'Showing the last received metrics.',
+    'mon.refresh': 'Refresh',
+    'mon.cpu': 'Processor', 'mon.threads': '{count} logical CPUs', 'mon.ram': 'Memory',
+    'mon.swap': 'Swap memory', 'mon.noSwap': 'No swap space', 'mon.disk': 'Root storage',
+    'mon.average': 'Avg', 'mon.peak': 'Peak', 'mon.network': 'Network traffic',
+    'mon.rx': 'Receive', 'mon.tx': 'Send', 'mon.history': 'Charts and averages cover the last two minutes',
+    'mon.details': 'Server details', 'mon.os': 'Operating system', 'mon.kernel': 'Kernel / architecture',
+    'mon.model': 'CPU model', 'mon.uptime': 'Uptime',
     'page.users.sub': 'Manage proxies, quotas and sponsored channels',
     'page.sponsors.sub': 'Sponsored channels and @MTProxybot tags',
     'page.traffic.sub': 'Traffic analysis and top consumers',
@@ -1222,12 +1355,12 @@ let stateMessage = 'loading';
 let refreshing = false;
 let writing = false;
 
-async function apiRequest(path, method = 'GET', body) {
+async function apiRequest(path, method = 'GET', body, signal) {
   const headers = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const response = await fetch(path, {
     method, headers, body: body === undefined ? undefined : JSON.stringify(body),
-    credentials: 'same-origin', cache: 'no-store', redirect: 'error',
+    credentials: 'same-origin', cache: 'no-store', redirect: 'error', signal,
   });
   const data = await response.json().catch(() => null);
   if (response.status === 401) {
@@ -1453,7 +1586,9 @@ function applyChrome() {
   $$('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
   $('#search').placeholder = t('search.ph');
   $('.brand h1').textContent = state.settings.panelName || 'TELYX Panel';
-  $('#versionLabel').textContent = state.engine?.version || '—';
+  const version = state.engine?.version;
+  $('#versionLabel').textContent = version ? `v${version.replace(/^v/, '')}` : '—';
+  $('#verLink').setAttribute('aria-label', version ? `${t('foot.github')} · ${t('foot.version')} ${version}` : t('foot.github'));
   $('#themeBtn').title = t('theme.toggle');
   $('#themeIcon').innerHTML = state.theme === 'dark' ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>' : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
   $('#themeBtn').setAttribute('aria-label', t('theme.toggle'));
@@ -1471,6 +1606,127 @@ function applyChrome() {
 /* =====================================================================
    Renderers
    ===================================================================== */
+const MONITOR_INTERVAL = 4000;
+const MONITOR_WINDOW = 120;
+const monitorSamples = [];
+let monitorPending = false;
+let monitorFailed = false;
+let monitorLastAttempt = -Infinity;
+
+const monitorPercent = value => Number.isFinite(value)
+  ? (value / 100).toLocaleString(L(), { style: 'percent', maximumFractionDigits: 1 })
+  : '—';
+
+function monitorSize(bytes) {
+  const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB'];
+  let unit = 0;
+  while (bytes >= 1024 && unit < units.length - 1) {
+    bytes /= 1024;
+    unit++;
+  }
+  return N(bytes, unit ? 1 : 0) + ' ' + units[unit];
+}
+
+function monitorUsage(sample, metric) {
+  if (metric === 'cpu') return sample.cpu;
+  const capacity = sample[metric];
+  return capacity?.[1] > 0 ? capacity[0] / capacity[1] * 100 : null;
+}
+
+function monitorChart(series, maximum) {
+  const latest = monitorSamples.at(-1)?.ts;
+  const y = value => 54 - 50 * Math.min(value, maximum) / maximum;
+  const paths = series.map((values, line) => {
+    const color = line === 0 ? 'var(--monitor-blue)' : 'var(--monitor-teal)';
+    let path = '';
+    values.forEach((value, i) => {
+      if (!Number.isFinite(value)) return;
+      const time = monitorSamples[i].ts;
+      const continuous = i > 0 && Number.isFinite(values[i - 1]) && time - monitorSamples[i - 1].ts < 9;
+      const x = 298 - (latest - time) * 298 / MONITOR_WINDOW;
+      path += `${continuous ? 'L' : 'M'}${x.toFixed(2)} ${y(value).toFixed(2)} `;
+    });
+    const end = values.at(-1);
+    return `<path d="${path}" fill="none" stroke="${color}" vector-effect="non-scaling-stroke" stroke-width="2"/>`
+      + (Number.isFinite(end) ? `<circle cx="298" cy="${y(end)}" r="2" fill="${color}"/>` : '');
+  });
+  return `<svg class="mon-chart" viewBox="0 0 300 58" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 29H300 M0 54H300" stroke="#304254" stroke-dasharray="2 4"/>
+    ${paths.join('')}</svg>`;
+}
+
+function renderMonitor() {
+  const sample = monitorSamples.at(-1);
+  const monitor = $('#monitor');
+  monitor.dir = state.lang === 'fa' ? 'rtl' : 'ltr';
+  $('#monHostName').textContent = sample?.host || t('mon.overview');
+  $('#monStatus').classList.toggle('live', !!sample && !monitorFailed);
+  $('#monStatusText').textContent = sample
+    ? t('mon.lastSample', { time: new Date(sample.ts * 1000).toLocaleTimeString(L()) })
+    : monitorFailed ? t('mon.offline') : t('mon.loading');
+  const note = $('#monNote');
+  const message = monitorFailed && sample ? t('mon.stale') : '';
+  if (note.textContent !== message) note.textContent = message;
+  note.hidden = !message;
+
+  const tiles = [['cpu', 'CPU'], ['ram', 'RAM'], ['swap', 'SWAP'], ['disk', 'DISK']];
+  $('#monGrid').innerHTML = tiles.map(([metric, code]) => {
+    const values = monitorSamples.map(row => monitorUsage(row, metric));
+    const measured = values.filter(Number.isFinite);
+    const average = measured.length ? measured.reduce((sum, value) => sum + value, 0) / measured.length : null;
+    const peak = measured.length ? Math.max(...measured) : null;
+    const capacity = sample?.[metric];
+    let detail = '—';
+    if (metric === 'cpu' && Number.isFinite(sample?.threads)) detail = t('mon.threads', { count: N(sample.threads) });
+    if (metric !== 'cpu' && Array.isArray(capacity)) {
+      detail = capacity[1] ? `${monitorSize(capacity[0])} / ${monitorSize(capacity[1])}` : t('mon.noSwap');
+    }
+    return `<article class="mon-tile">
+      <div class="mon-top"><h4>${t('mon.' + metric)}</h4><bdi class="mon-code" dir="ltr">${code}</bdi></div>
+      <bdi class="mon-value" dir="ltr">${monitorPercent(values.at(-1))}</bdi>
+      <div class="mon-meta"><bdi>${detail}</bdi></div>
+      ${monitorChart([values], 100)}
+      <div class="mon-summary">
+        <span>${t('mon.average')} <bdi dir="ltr">${monitorPercent(average)}</bdi></span>
+        <span>${t('mon.peak')} <bdi dir="ltr">${monitorPercent(peak)}</bdi></span>
+      </div>
+    </article>`;
+  }).join('');
+
+  const rate = value => Number.isFinite(value) ? monitorSize(value) + '/s' : '—';
+  $('#monRx').textContent = rate(sample?.rx);
+  $('#monTx').textContent = rate(sample?.tx);
+  const network = ['rx', 'tx'].map(key => monitorSamples.map(row => row[key]));
+  $('#monNetworkChart').innerHTML = monitorChart(network, Math.max(1, ...network.flat().filter(Number.isFinite)));
+  $('#monOS').textContent = sample?.os || '—';
+  $('#monKernel').textContent = [sample?.kernel, sample?.arch].filter(Boolean).join(' · ') || '—';
+  $('#monModel').textContent = sample?.model || '—';
+  $('#monUptime').textContent = Number.isFinite(sample?.uptime) ? fmtUptime(sample.uptime * 1000) : '—';
+}
+
+async function refreshMonitor() {
+  if (monitorPending || document.hidden || state.page !== 'dashboard') return;
+  monitorPending = true;
+  monitorLastAttempt = performance.now();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), MONITOR_INTERVAL);
+  try {
+    const sample = await apiRequest('/api/server-metrics', 'GET', undefined, controller.signal);
+    if (!Number.isFinite(sample?.ts) || sample.ts <= 0) throw new Error('invalid_metrics');
+    const previous = monitorSamples.at(-1);
+    if (previous && (sample.host !== previous.host || sample.ts < previous.ts)) monitorSamples.length = 0;
+    if (sample.ts !== monitorSamples.at(-1)?.ts) monitorSamples.push(sample);
+    while (monitorSamples.length > MONITOR_WINDOW + 1 || monitorSamples[0].ts < sample.ts - MONITOR_WINDOW) monitorSamples.shift();
+    monitorFailed = false;
+  } catch {
+    monitorFailed = true;
+  } finally {
+    clearTimeout(timeout);
+    monitorPending = false;
+    if (state.page === 'dashboard') renderMonitor();
+  }
+}
+
 function renderKpis() {
   const total = state.users.length;
   const statuses = state.users.map(statusOf);
@@ -1504,6 +1760,8 @@ function renderKpis() {
 }
 
 function renderDashboard() {
+  renderMonitor();
+  if (performance.now() - monitorLastAttempt >= MONITOR_INTERVAL) void refreshMonitor();
   renderKpis();
   drawLine($('#chartDash'), seriesFor(state.range));
 
@@ -2618,6 +2876,9 @@ state.settings.lang = state.lang;
 state.settings.theme = state.theme;
 state.draft = { ...state.settings };
 $('#stateRetry').addEventListener('click', () => { if (!writing) void refreshState(); });
+$('#monRefresh').addEventListener('click', refreshMonitor);
+document.addEventListener('visibilitychange', refreshMonitor);
+setInterval(refreshMonitor, MONITOR_INTERVAL);
 $('#userForm').addEventListener('submit', event => { event.preventDefault(); saveUser(); });
 $('#sponsorForm').addEventListener('submit', event => { event.preventDefault(); saveSponsor(); });
 render();

@@ -29,7 +29,7 @@ import (
 )
 
 const (
-	Version      = "2.0.0"
+	Version      = "3.3.1"
 	maxUsers     = 512
 	maxSponsors  = 256
 	maxEvents    = 1000
@@ -119,6 +119,7 @@ type Store struct {
 	lock       *os.File
 	publicHost string
 	publicPort int
+	version    string
 	started    time.Time
 	online     bool
 	dirty      bool
@@ -147,7 +148,7 @@ func Open(stateDir, publicHost string, publicPort int) (*Store, error) {
 		return nil, errors.New("the state directory is already in use")
 	}
 	s := &Store{
-		directory: stateDir, lock: lock, publicHost: publicHost, publicPort: publicPort,
+		directory: stateDir, lock: lock, publicHost: publicHost, publicPort: publicPort, version: Version,
 		started: time.Now(), active: make(map[int64]map[*lease]struct{}),
 		done: make(chan struct{}), stop: make(chan struct{}),
 		state: database{
@@ -268,6 +269,12 @@ func (s *Store) Close() error {
 		s.mu.Unlock()
 	})
 	return s.closeErr
+}
+
+func (s *Store) SetBuildVersion(version string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.version = version
 }
 
 func (s *Store) SetProxyOnline(online bool) {
@@ -517,7 +524,7 @@ func (s *Store) snapshot() snapshot {
 		Settings: settingsView{settings: s.state.Settings, PublicHost: s.publicHost, PublicPort: s.publicPort},
 		Traffic:  make([]trafficView, 0, len(s.state.Traffic)),
 		Events:   []event{},
-		Engine: engineView{Status: "offline", Version: Version, Mode: "dd",
+		Engine: engineView{Status: "offline", Version: s.version, Mode: "dd",
 			Uptime: now.Sub(s.started).Milliseconds(), PublicHost: s.publicHost,
 			PublicPort: s.publicPort, StorageOK: s.lastSave == nil},
 	}

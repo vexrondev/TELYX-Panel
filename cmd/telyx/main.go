@@ -194,6 +194,7 @@ func serve(ctx context.Context, args []string) (result error) {
 	if err != nil {
 		return fmt.Errorf("load TELYX management state: %w", err)
 	}
+	store.SetBuildVersion(version)
 	defer func() { result = errors.Join(result, store.Close()) }()
 	panelHandler, err := panel.New(panel.Config{StateDir: *stateDir, Assets: web.Assets(), API: store, SessionTTL: store.SessionTTL})
 	if err != nil {
