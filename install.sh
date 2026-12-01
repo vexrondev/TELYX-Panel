@@ -923,7 +923,11 @@ show_menu() {
   clear 2>/dev/null || true
   banner
   if is_installed; then
-    printf '  %sStatus:%s installed (version %s)\n\n' "$C_BOLD" "$C_RST" "$(installed_version)"
+    printf '  %sStatus:%s installed (version %s)\n' "$C_BOLD" "$C_RST" "$(installed_version)"
+    if read_configuration 2>/dev/null && [[ -n "$PUBLIC_HOST" ]]; then
+      printf '  %sPanel:%s  %shttps://%s:%s/%s\n' "$C_BOLD" "$C_RST" "$C_GREEN" "$PUBLIC_HOST" "$WEB_PORT" "$C_RST"
+    fi
+    printf '\n'
   else
     printf '  %sStatus:%s not installed\n\n' "$C_BOLD" "$C_RST"
   fi
