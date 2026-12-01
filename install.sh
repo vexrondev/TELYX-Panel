@@ -24,8 +24,10 @@ set -uo pipefail
 umask 077
 
 readonly REPO_SLUG="vexrondev/TELYX-Panel"
-readonly REPO_ARCHIVE_URL="${TELYX_ARCHIVE_URL:-https://github.com/${REPO_SLUG}/archive/refs/heads/main.tar.gz}"
+readonly RELEASE_API_URL="${TELYX_RELEASE_API_URL:-https://api.github.com/repos/${REPO_SLUG}/releases/latest}"
+readonly MIN_FREE_KB=1048576          # 1 GiB needed to compile TELYX
 readonly REPO_VERSION_URL="${TELYX_VERSION_URL:-https://raw.githubusercontent.com/${REPO_SLUG}/main/VERSION}"
+SOURCE_VERSION=""
 readonly CADDY_API_URL="${TELYX_CADDY_API_URL:-https://api.github.com/repos/caddyserver/caddy/releases/latest}"
 readonly GO_ROOT="/usr/local/go"
 readonly GO_MIN_MINOR=24
@@ -77,14 +79,15 @@ rule() { printf '%s%s%s\n' "$C_GREY" "──────────────
 banner() {
   printf '%s' "${C_TEAL}${C_BOLD}"
   cat <<'ART'
-   _____ _____ _     __   __
-  |_   _| ____| |    \ \ / /
-    | | |  _| | |     \ V /
-    | | | |___| |___   | |
-    |_| |_____|_____|  |_|
+████████╗███████╗██╗     ██╗   ██╗██╗  ██╗
+╚══██╔══╝██╔════╝██║     ╚██╗ ██╔╝╚██╗██╔╝
+   ██║   █████╗  ██║      ╚████╔╝  ╚███╔╝
+   ██║   ██╔══╝  ██║       ╚██╔╝   ██╔██╗
+   ██║   ███████╗███████╗   ██║   ██╔╝ ██╗
+   ╚═╝   ╚══════╝╚══════╝   ╚═╝   ╚═╝  ╚═╝
 ART
   printf '%s' "$C_RST"
-  printf '  %sTELYX%s  ·  Telegram proxy and control panel\n' "$C_BOLD" "$C_RST"
+  printf '  %sTelegram proxy and control panel%s\n' "$C_BOLD" "$C_RST"
   printf '  %s%s%s\n\n' "$C_GREY" "https://github.com/${REPO_SLUG}" "$C_RST"
 }
 
@@ -330,13 +333,33 @@ local_source_dir() {
   fi
 }
 
+latest_release_tag() {
+  # Prints the tag of the newest GitHub release (for example v3.3.1), or nothing.
+  curl -fsSL --connect-timeout 10 --max-time 15 "$RELEASE_API_URL" 2>/dev/null \
+    | python3 -c 'import json,sys
+try:
+    print(json.load(sys.stdin).get("tag_name", ""))
+except Exception:
+    pass' 2>/dev/null
+}
+
 ensure_source() {
   [[ -n "$SOURCE_DIR" ]] && return 0
   SOURCE_DIR="$(local_source_dir)"
   [[ -n "$SOURCE_DIR" ]] && return 0
+  local tag archive
+  tag="$(latest_release_tag)"
+  if [[ -n "${TELYX_ARCHIVE_URL:-}" ]]; then
+    archive="$TELYX_ARCHIVE_URL"
+  elif [[ -n "$tag" ]]; then
+    archive="https://github.com/${REPO_SLUG}/archive/refs/tags/${tag}.tar.gz"
+  else
+    archive="https://github.com/${REPO_SLUG}/archive/refs/heads/main.tar.gz"
+    warn "No GitHub release was found; building the main branch."
+  fi
   SOURCE_TMP="$(mktemp -d -t telyx-source.XXXXXXXX)" || return 1
   info "Downloading TELYX source from GitHub …"
-  curl -fsSL --retry 2 --connect-timeout 15 --max-time 300 -o "$SOURCE_TMP/source.tar.gz" "$REPO_ARCHIVE_URL" \
+  curl -fsSL --retry 2 --connect-timeout 15 --max-time 300 -o "$SOURCE_TMP/source.tar.gz" "$archive" \
     || { fail "Could not download TELYX from GitHub. Check the internet connection."; return 1; }
   mkdir -- "$SOURCE_TMP/src" && tar -xzf "$SOURCE_TMP/source.tar.gz" -C "$SOURCE_TMP/src" --strip-components=1 \
     || { fail "The downloaded archive is invalid."; return 1; }
@@ -345,6 +368,19 @@ ensure_source() {
     return 1
   fi
   SOURCE_DIR="$SOURCE_TMP/src"
+  if [[ -n "$tag" ]]; then SOURCE_VERSION="${tag#v}"; fi
+  if [[ -z "$SOURCE_VERSION" ]]; then SOURCE_VERSION="$(head -n1 -- "$SOURCE_DIR/VERSION" | tr -d '\r')"; fi
+  return 0
+}
+
+check_disk_space() {
+  local free_kb mount
+  free_kb="$(df -Pk -- "$PREFIX" | awk 'NR==2 {print $4}')"
+  mount="$(df -P -- "$PREFIX" | awk 'NR==2 {print $6}')"
+  if [[ -z "$free_kb" || "$free_kb" -lt "$MIN_FREE_KB" ]]; then
+    fail "Not enough free disk space on $mount: TELYX needs at least 1 GB to build. Free space and run again."
+    return 1
+  fi
 }
 
 go_version_ok() {
@@ -474,12 +510,13 @@ ensure_caddy() {
 
 build_release() {
   local build_user="" build_uid builder_home builder_path account version
-  version="$(head -n1 -- "$SOURCE_DIR/VERSION")" || return 1
+  version="${SOURCE_VERSION:-$(head -n1 -- "$SOURCE_DIR/VERSION")}" || return 1
   if [[ ! "$version" =~ ^[A-Za-z0-9._+-]{1,64}$ ]]; then fail "The VERSION file is invalid."; return 1; fi
   if [[ -n "${TELYX_BINARY:-}" ]]; then
     [[ -f "$TELYX_BINARY" ]] || { fail "TELYX_BINARY must be a file."; return 1; }
     install -m 0755 -- "$TELYX_BINARY" "$RELEASE/telyx" || return 1
   else
+    check_disk_space || return 1
     ensure_go || return 1
     info "Building TELYX $version …"
     if [[ "$EUID" == 0 ]]; then
@@ -496,19 +533,20 @@ build_release() {
       account="$(getent passwd "$build_user")" || return 1
       IFS=: read -r _ _ _ _ _ builder_home _ <<<"$account"
       builder_path="$GO_ROOT/bin:$builder_home/.local/bin:/usr/local/bin:/usr/bin:/bin"
-      mkdir -m 0700 -- "$TEMP_DIR/build" "$TEMP_DIR/build/home" || return 1
+      mkdir -m 0700 -- "$TEMP_DIR/build" "$TEMP_DIR/build/home" "$TEMP_DIR/build/tmp" || return 1
       chmod 0711 -- "$TEMP_DIR" || return 1
       cp -R -- "$SOURCE_DIR/go.mod" "$SOURCE_DIR/cmd" "$SOURCE_DIR/internal" "$SOURCE_DIR/web" "$TEMP_DIR/build/" || return 1
       if [[ -f "$SOURCE_DIR/go.sum" ]]; then cp -- "$SOURCE_DIR/go.sum" "$TEMP_DIR/build/" || return 1; fi
       chown -R -- "$build_uid:$(id -g "$build_user")" "$TEMP_DIR/build" || return 1
       runuser -u "$build_user" -- env -i PATH="$builder_path" HOME="$TEMP_DIR/build/home" GOENV=off \
+        TMPDIR="$TEMP_DIR/build/tmp" GOTMPDIR="$TEMP_DIR/build/tmp" \
         CGO_ENABLED=0 GOTOOLCHAIN=local GOCACHE="$TEMP_DIR/build/cache" GOMODCACHE="$TEMP_DIR/build/modules" \
         go -C "$TEMP_DIR/build" build -trimpath -buildvcs=false -ldflags "-X=main.version=$version" \
         -o "$TEMP_DIR/build/telyx" ./cmd/telyx \
         || { fail "Building TELYX failed. The compiler output is shown above."; return 1; }
     else
       mkdir -m 0700 -- "$TEMP_DIR/build" || return 1
-      CGO_ENABLED=0 GOTOOLCHAIN=local go -C "$SOURCE_DIR" build -trimpath -buildvcs=false \
+      CGO_ENABLED=0 GOTOOLCHAIN=local GOTMPDIR="$TEMP_DIR/build" go -C "$SOURCE_DIR" build -trimpath -buildvcs=false \
         -ldflags "-X=main.version=$version" -o "$TEMP_DIR/build/telyx" ./cmd/telyx \
         || { fail "Building TELYX failed."; return 1; }
     fi
@@ -795,7 +833,7 @@ install_release() {
   initialize_locations && read_configuration || return 1
   configure_web || return 1
   ensure_source || return 1
-  TEMP_DIR="$(mktemp -d -t telyx-install.XXXXXXXX)" || return 1
+  TEMP_DIR="$(mktemp -d "$PREFIX/.install.XXXXXXXX")" || return 1
   RELEASE="$(mktemp -d "$PREFIX/releases/release.XXXXXXXX")" || return 1
   chmod 0755 -- "$RELEASE" || return 1
   build_release || return 1
@@ -875,7 +913,11 @@ update_action() {
   initialize_locations && read_configuration || return 1
   local current latest
   current="$(installed_version)"
-  latest="$(curl -fsSL --connect-timeout 10 --max-time 15 "$REPO_VERSION_URL" 2>/dev/null | head -n1 | tr -d '\r')" || latest=""
+  latest="$(latest_release_tag)"
+  latest="${latest#v}"
+  if [[ -z "$latest" ]]; then
+    latest="$(curl -fsSL --connect-timeout 10 --max-time 15 "$REPO_VERSION_URL" 2>/dev/null | head -n1 | tr -d '\r')" || latest=""
+  fi
   info "Installed version: $current"
   if [[ -n "$latest" && "$latest" == "$current" && -f "$CONF_DIR/Caddyfile" ]]; then
     ok "TELYX is already on the latest version ($current)."
@@ -887,7 +929,7 @@ update_action() {
     info "This installation predates HTTPS support. Choose the HTTPS settings now."
     configure_web || return 1
   fi
-  TEMP_DIR="$(mktemp -d -t telyx-update.XXXXXXXX)" || return 1
+  TEMP_DIR="$(mktemp -d "$PREFIX/.update.XXXXXXXX")" || return 1
   ensure_source || return 1
   RELEASE="$(mktemp -d "$PREFIX/releases/release.XXXXXXXX")" || return 1
   chmod 0755 -- "$RELEASE" || return 1
