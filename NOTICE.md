@@ -1,0 +1,11 @@
+# Notices
+
+TELYX 2.0 contains the Go server, account management API, and the supplied
+TELYX interface designs. A separate license for the original TELYX material
+has not been assigned.
+
+The MTProto handshake primitive is adapted from 9seconds/mtg. Its original
+MIT notice is included in [internal/core/LICENSE-MTG](internal/core/LICENSE-MTG).
+
+The QR encoder's bundled notices are in
+[web/vendor/QR-CODE-NOTICE.txt](web/vendor/QR-CODE-NOTICE.txt).

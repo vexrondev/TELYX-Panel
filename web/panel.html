@@ -1,0 +1,2630 @@
+<!DOCTYPE html>
+<html lang="fa" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TELYX Panel</title>
+<style>
+  :root {
+    --bg: #f3f5fa; --surface: #ffffff; --surface-2: #f7f8fc; --border: #e3e7f1;
+    --text: #131a2c; --muted: #6a7389;
+    --accent: #0f9d8a; --accent-2: #14b8a6; --accent-soft: rgba(15,157,138,.12);
+    --gold: #d6a338; --danger: #de4459; --warn: #dd8a1c; --ok: #16a573;
+    --side: #0c1322; --side-text: #a7b1ca;
+    --shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+    --ring: 0 0 0 4px rgba(15,157,138,.18);
+    --radius: 16px;
+    --font-fa: "Vazirmatn", Tahoma, sans-serif;
+    --font-en: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  body.dark {
+    --bg: #0a0f1d; --surface: #111a2d; --surface-2: #16213a; --border: #22304f;
+    --text: #e7ecf7; --muted: #8a95b1; --accent-soft: rgba(20,184,166,.15);
+    --side: #070c17; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: var(--font-fa); font-size: 14px; line-height: 1.7; transition: background .3s, color .3s;
+  }
+  body { font-family: "Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  button, input, select, textarea { font-family: inherit; }
+  .num { font-family: var(--font-en); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+  .ltr { direction: ltr; unicode-bidi: isolate; font-family: var(--font-en); }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .spacer { flex: 1; }
+  .row { display: flex; align-items: center; gap: 10px; }
+
+  /* ---------- Layout ---------- */
+  .app { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100vh; }
+  aside {
+    background: var(--side); color: var(--side-text); padding: 22px 16px;
+    display: flex; flex-direction: column; gap: 14px; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 6px 8px 18px; border-bottom: 1px solid rgba(255,255,255,.07); }
+  .logo {
+    width: 42px; height: 42px; border-radius: 13px; flex: none;
+    background: linear-gradient(135deg, var(--accent), var(--gold));
+    display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 20px;
+    box-shadow: 0 8px 22px rgba(15,157,138,.35);
+  }
+  .logo.logo-mark { background: radial-gradient(circle at 30% 20%, rgba(139,92,246,.35), transparent 60%), #0f1a2e; border: 1px solid rgba(139,92,246,.35); box-shadow: 0 8px 24px rgba(124,58,237,.28), inset 0 1px 0 rgba(255,255,255,.06); }
+  .logo-img { width: 30px; height: 30px; object-fit: contain; display: block; }
+  .brand h1 { margin: 0; font-size: 18px; color: #fff; letter-spacing: .3px; }
+  #sidebar .theme-btn { margin-inline-start: auto; width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.1); color: #dfe6f5; flex: none; }
+  #sidebar .theme-btn:hover { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.2); }
+  #sidebar .theme-btn svg { width: 16px; height: 16px; }
+  .brand small { font-size: 11px; color: var(--side-text); }
+  .nav-label { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: #56617e; padding: 10px 10px 0; }
+  nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: 11px;
+    background: transparent; color: var(--side-text); cursor: pointer; font: inherit; text-align: start; transition: .2s;
+  }
+  .nav-item:hover { background: rgba(255,255,255,.05); color: #fff; }
+  .nav-item.active { background: linear-gradient(90deg, rgba(20,184,166,.25), rgba(20,184,166,.04)); color: #fff; box-shadow: inset 3px 0 0 var(--accent); }
+  body[dir="ltr"] .nav-item.active { box-shadow: inset -3px 0 0 var(--accent); }
+  .nav-item svg { width: 18px; height: 18px; flex: none; }
+  .nav-count { margin-inline-start: auto; font-size: 11px; background: rgba(255,255,255,.09); color: #fff; padding: 1px 8px; border-radius: 999px; }
+  .side-foot { margin-top: auto; padding: 14px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06); font-size: 12px; }
+  .side-foot .srv { display: flex; align-items: center; gap: 8px; color: #fff; font-weight: 600; font-size: 13px; }
+  .side-foot div + div { margin-top: 4px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px rgba(22,165,115,.2); flex: none; }
+
+  main { padding: 22px 30px 60px; min-width: 0; }
+  .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+  .topbar h2 { margin: 0; font-size: 22px; font-weight: 700; }
+  .topbar p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+
+  .search {
+    display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 0 12px; height: 40px; min-width: 260px; transition: .2s;
+  }
+  .search:focus-within { border-color: var(--accent); box-shadow: var(--ring); }
+  .search input { border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; width: 100%; }
+  .search svg { width: 16px; height: 16px; color: var(--muted); flex: none; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px;
+    border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    cursor: pointer; font-weight: 600; font-size: 13px; transition: .2s; white-space: nowrap; text-decoration: none;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn svg { width: 17px; height: 17px; flex: none; }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border-color: transparent; box-shadow: 0 6px 18px rgba(15,157,138,.3); }
+  .btn-primary:hover { color: #fff; transform: translateY(-1px); }
+  .btn-danger { color: var(--danger); border-color: rgba(222,68,89,.3); background: rgba(222,68,89,.07); }
+  .btn-danger:hover { color: var(--danger); border-color: var(--danger); }
+  .btn-sm { height: 32px; padding: 0 11px; font-size: 12px; border-radius: 10px; }
+  .btn-icon { width: 32px; height: 32px; padding: 0; border-radius: 10px; }
+  .btn-icon-lg { width: 40px; padding: 0; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+  /* ---------- Cards / KPIs ---------- */
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 20px; position: relative; min-width: 0;
+  }
+  .card h3 { margin: 0; font-size: 15px; font-weight: 700; }
+  .card .sub { color: var(--muted); font-size: 12px; margin: 2px 0 14px; }
+  .card-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .card-head > div { min-width: 0; }
+  .card-head .sub { margin-bottom: 0; }
+  .grid-kpi { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; margin-bottom: 18px; }
+  .kpi .lbl { color: var(--muted); font-size: 13px; }
+  .kpi .val { font-size: 26px; font-weight: 700; margin-top: 2px; }
+  .kpi .delta { font-size: 12px; margin-top: 2px; color: var(--muted); }
+  .kpi .delta.warn { color: var(--warn); }
+  .kpi .ic {
+    position: absolute; top: 18px; inset-inline-end: 18px; width: 40px; height: 40px; border-radius: 12px;
+    display: grid; place-items: center; background: var(--accent-soft); color: var(--accent);
+  }
+  .kpi .ic svg { width: 20px; height: 20px; }
+  .kpi::after {
+    content: ""; position: absolute; inset-inline-start: 0; bottom: 0; height: 3px; width: 100%;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+  .grid-2 { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 16px; margin-bottom: 18px; }
+  .grid-2b { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 16px; margin-bottom: 18px; }
+
+  .seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 3px; }
+  .seg button { border: 0; background: transparent; color: var(--muted); padding: 5px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; }
+  .seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+  .chart { width: 100%; height: 240px; display: block; }
+  .chart text { fill: var(--muted); font-size: 11px; font-family: var(--font-en); }
+  .chart .gl { stroke: var(--border); }
+  .legend-h { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .legend-h i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-inline-end: 6px; }
+
+  .donut-wrap { display: flex; align-items: center; gap: 18px; }
+  .legend { display: grid; gap: 10px; flex: 1; min-width: 0; }
+  .legend div { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+
+  .feed-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .feed-item:last-child { border-bottom: 0; }
+  .feed-item small { display: block; color: var(--muted); font-size: 11px; }
+  .ico { width: 30px; height: 30px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex: none; }
+  .ico svg { width: 15px; height: 15px; }
+
+  .health { display: grid; gap: 10px; }
+  .health-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; font-size: 13px; }
+  .tag-ok { color: var(--ok); font-weight: 600; }
+  .tag-warn { color: var(--warn); font-weight: 600; }
+  .tag-bad { color: var(--danger); font-weight: 600; }
+
+  /* ---------- Pills / toggles / bars ---------- */
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .pill.active { color: var(--ok); background: rgba(22,165,115,.12); }
+  .pill.expiring { color: var(--warn); background: rgba(221,138,28,.13); }
+  .pill.expired, .pill.over { color: var(--danger); background: rgba(222,68,89,.12); }
+  .pill.disabled { color: var(--muted); background: var(--surface-2); border: 1px solid var(--border); }
+  .pill.sponsor { color: var(--gold); background: rgba(214,163,56,.14); }
+  .pill.none { color: var(--muted); background: var(--surface-2); }
+
+  .switch { position: relative; width: 40px; height: 22px; display: inline-block; flex: none; }
+  .switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
+  .switch .track { position: absolute; inset: 0; background: var(--border); border-radius: 999px; transition: .25s; pointer-events: none; }
+  .switch .track::after {
+    content: ""; position: absolute; width: 16px; height: 16px; top: 3px; inset-inline-start: 3px;
+    background: #fff; border-radius: 50%; transition: .25s; box-shadow: 0 1px 3px rgba(0,0,0,.2);
+  }
+  .switch input:checked + .track { background: var(--accent); }
+  .switch input:checked + .track::after { transform: translateX(18px); }
+  body[dir="ltr"] .switch input:checked + .track::after { transform: translateX(18px); }
+  .switch input:focus-visible + .track { box-shadow: var(--ring); }
+
+  .checkbox { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+  .bar { height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; }
+  .bar.lg { height: 10px; }
+  .bar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: inherit; transition: width .5s; }
+  .bar > span.warn { background: linear-gradient(90deg, var(--warn), var(--gold)); }
+  .bar > span.danger { background: linear-gradient(90deg, var(--danger), #ff7d8c); }
+
+  /* ---------- Tables ---------- */
+  .table-card { padding: 0; overflow: hidden; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 880px; }
+  th, td { padding: 13px 16px; text-align: start; border-bottom: 1px solid var(--border); vertical-align: middle; font-size: 13px; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--surface-2); white-space: nowrap; }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable:hover { color: var(--text); }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr { transition: background .15s; }
+  tbody tr:hover { background: var(--surface-2); }
+  tbody tr.user-row { cursor: pointer; }
+  tr.is-sel, tr.is-sel:hover { background: var(--accent-soft) !important; }
+  .user-cell { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .avatar { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; flex: none; }
+  .user-cell b { display: block; font-size: 13px; }
+  .user-cell small { display: block; color: var(--muted); font-size: 11px; font-family: var(--font-en); direction: ltr; text-align: start; }
+  .quota-cell { min-width: 170px; }
+  .quota-cell .txt { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .row-actions { display: flex; gap: 6px; justify-content: flex-start; flex-wrap: nowrap; }
+  .act-cell { white-space: nowrap; width: 1%; }
+  body[dir="ltr"] .row-actions { justify-content: flex-start; }
+  .empty { text-align: center; padding: 56px 20px; color: var(--muted); }
+  .empty svg { width: 44px; height: 44px; color: var(--accent); margin-bottom: 8px; opacity: .8; }
+
+  .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 600; }
+  .chip.on { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  .chip .n { margin-inline-start: 6px; opacity: .7; }
+
+  .bulkbar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 14px;
+    background: linear-gradient(90deg, var(--accent-soft), transparent); border: 1px solid rgba(15,157,138,.3); border-radius: 14px;
+    animation: rise .2s ease;
+  }
+  .bulkbar strong { color: var(--accent); }
+  .bulkbar .select { width: auto; min-width: 200px; min-height: 32px; padding: 4px 10px; font-size: 12px; }
+
+  /* ---------- Forms ---------- */
+  .field { display: grid; gap: 6px; min-width: 0; align-content: start; }
+  .field > label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .input, .select, .textarea {
+    width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 11px; padding: 9px 12px; font: inherit; font-size: 13px; outline: 0; transition: .2s; min-height: 40px;
+  }
+  .textarea { min-height: 70px; resize: vertical; }
+  .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); box-shadow: var(--ring); }
+  .input.mono, .ltr-input { font-family: var(--font-en); direction: ltr; letter-spacing: .3px; }
+  .input.invalid, .select.invalid { border-color: var(--danger); }
+  .input:disabled, .select:disabled { opacity: .55; }
+  .hint { font-size: 11px; color: var(--muted); }
+  .err { font-size: 11px; color: var(--danger); min-height: 0; }
+  .input-row { display: flex; gap: 8px; align-items: center; }
+  .input-row .input { flex: 1; min-width: 0; }
+  .check-row { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .grid-form { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px 16px; }
+  .grid-form .full { grid-column: 1 / -1; }
+  .section-title { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: .3px; display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  .section-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+  .alert { display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; font-size: 13px; border: 1px solid; }
+  .alert.warn { background: rgba(221,138,28,.08); border-color: rgba(221,138,28,.35); }
+  .alert.info { background: var(--accent-soft); border-color: rgba(15,157,138,.3); }
+  .alert svg { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+
+  .settings-card { max-width: 920px; display: grid; gap: 26px; }
+  .set-section { display: grid; gap: 14px; }
+  .set-section + .set-section { border-top: 1px solid var(--border); padding-top: 22px; }
+  .set-section h3 { margin: 0; }
+
+  /* ---------- Overlays ---------- */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(6,10,20,.55); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; z-index: 50; padding: 20px;
+    opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s;
+  }
+  .overlay.open { opacity: 1; visibility: visible; }
+  .modal {
+    width: min(720px, 100%); max-height: 92vh; display: flex; flex-direction: column;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.35); transform: translateY(12px) scale(.98); transition: transform .25s;
+  }
+  .modal.sm { width: min(440px, 100%); }
+  .overlay.open .modal { transform: none; }
+  .modal-head { display: flex; align-items: center; gap: 12px; padding: 18px 22px; border-bottom: 1px solid var(--border); }
+  .modal-head h3 { margin: 0; font-size: 17px; min-width: 0; }
+  .modal-body { padding: 20px 22px; overflow: auto; display: grid; gap: 18px; }
+  .modal-foot { padding: 14px 22px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; align-items: center; }
+
+  .drawer-overlay { justify-content: flex-end; padding: 0; }
+  body[dir="ltr"] .drawer-overlay { justify-content: flex-end; }
+  .drawer {
+    width: min(500px, 100%); height: 100%; background: var(--surface); border-inline-start: 1px solid var(--border);
+    display: flex; flex-direction: column; transform: translateX(-24px); opacity: 0; transition: .25s;
+    box-shadow: -20px 0 60px rgba(0,0,0,.25);
+  }
+  body[dir="ltr"] .drawer { transform: translateX(24px); box-shadow: 20px 0 60px rgba(0,0,0,.25); }
+  .overlay.open .drawer { transform: none; opacity: 1; }
+  .drawer .modal-body { gap: 18px; }
+  .dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; font-size: 13px; margin: 0; }
+  .dl dt { color: var(--muted); }
+  .dl dd { margin: 0; text-align: end; }
+  body[dir="ltr"] .dl dd { text-align: start; }
+  .linkbox {
+    border: 1px dashed var(--accent); border-radius: 14px; padding: 14px; background: var(--surface-2);
+    display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 14px; align-items: center;
+  }
+  .linkbox code { font-family: var(--font-en); font-size: 11px; direction: ltr; word-break: break-all; color: var(--text); display: block; }
+  .qr-box { width: 112px; height: 112px; border-radius: 12px; background: #fff; padding: 6px; display: grid; place-items: center; }
+  .qr-box svg { width: 100%; height: 100%; display: block; }
+  .qr-fallback { color: #666; font-size: 11px; text-align: center; }
+  .ip-list { display: grid; gap: 6px; }
+  .ip-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; font-size: 12px; }
+  .ip-item code { font-family: var(--font-en); direction: ltr; }
+  .sp-tag { font-family: var(--font-en); direction: ltr; font-size: 12px; background: var(--surface-2); border: 1px solid var(--border); padding: 3px 8px; border-radius: 8px; }
+  .section-mini { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
+
+  .server-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+  .server .top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .server .top b { display: block; font-size: 14px; }
+  .server .top small { color: var(--muted); font-size: 11px; font-family: var(--font-en); direction: ltr; display: block; text-align: start; }
+  .server .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; font-size: 12px; }
+  .server .meta > div { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+  .server .meta b { display: block; font-size: 15px; }
+
+  .toast-wrap { position: fixed; bottom: 22px; inset-inline-start: 50%; transform: translateX(50%); z-index: 90; display: grid; gap: 8px; }
+  body[dir="ltr"] .toast-wrap { transform: translateX(-50%); }
+  .toast {
+    background: var(--side); color: #fff; padding: 12px 18px; border-radius: 12px; box-shadow: 0 14px 34px rgba(0,0,0,.3);
+    font-size: 13px; display: flex; align-items: center; gap: 10px; min-width: 260px; animation: rise .3s ease; transition: opacity .3s;
+  }
+  .toast .dot { width: 8px; height: 8px; }
+  .toast.warn .dot { background: var(--warn); box-shadow: 0 0 0 4px rgba(221,138,28,.2); }
+  .toast.bad .dot { background: var(--danger); box-shadow: 0 0 0 4px rgba(222,68,89,.2); }
+  .toast.out { opacity: 0; }
+
+  .unsaved {
+    display: none; align-items: center; gap: 12px; padding: 12px 16px; background: var(--surface);
+    border: 1px solid var(--warn); border-radius: 14px; max-width: 920px; margin-top: 16px; position: sticky; bottom: 14px; box-shadow: var(--shadow);
+  }
+  .unsaved.on { display: flex; animation: rise .25s ease; }
+
+  .page { display: none; }
+  .page.on { display: block; animation: fade .3s ease; }
+
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  @media (max-width: 1180px) {
+    .grid-kpi { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .grid-2, .grid-2b { grid-template-columns: 1fr; }
+    .server-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  }
+  @media (max-width: 560px) {
+    .grid-kpi, .server-grid { grid-template-columns: 1fr; }
+    .search { min-width: 0; flex: 1; }
+  }
+
+  /* ===================== Refinements ===================== */
+  :root { --off: -100%; }
+  body { --off: -100%; }
+  body {
+    background-image:
+      radial-gradient(1100px 520px at 105% -12%, rgba(20,184,166,.08), transparent 60%),
+      radial-gradient(900px 460px at -8% 112%, rgba(214,163,56,.07), transparent 60%);
+    background-attachment: fixed;
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+  .menu-toggle { display: none; }
+  .scrim { display: none; }
+  .table-wrap table { min-width: 960px; }
+  th, td { padding: 13px 14px; }
+  .user-cell b, .user-cell small { max-width: 170px; }
+  td .num { white-space: nowrap; }
+  .user-cell > div { min-width: 0; }
+  .user-cell b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+  .user-cell small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+  .card { transition: box-shadow .25s ease, transform .25s ease; }
+  .kpi:hover { box-shadow: 0 14px 34px rgba(16,24,40,.10); transform: translateY(-2px); }
+  .btn { transition: background .2s, color .2s, border-color .2s, transform .2s, box-shadow .2s; }
+  .btn:not(:disabled):active { transform: translateY(1px); }
+  .nav-item { position: relative; }
+  .topbar .btn-icon-lg svg { width: 18px; height: 18px; }
+  .section-mini { letter-spacing: .2px; }
+
+  @media (max-width: 980px) {
+    .menu-toggle { display: inline-flex; }
+    .app { grid-template-columns: minmax(0, 1fr); }
+    aside#sidebar {
+      position: fixed; inset-block: 0; inset-inline-start: 0;
+      width: min(300px, 86vw); height: 100vh; height: 100dvh; z-index: 70;
+      transform: translateX(var(--off)); transition: transform .3s cubic-bezier(.2,.7,.2,1);
+      box-shadow: 0 0 48px rgba(0,0,0,.35); overflow-y: auto;
+    }
+    aside#sidebar.open { transform: none; }
+    .nav-label, .side-foot { display: block; }
+    .scrim {
+      display: block; position: fixed; inset: 0; z-index: 65;
+      background: rgba(6,10,20,.5); backdrop-filter: blur(2px);
+      opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s;
+    }
+    .scrim.on { opacity: 1; visibility: visible; }
+    main { padding: 16px 14px 48px; }
+    .topbar { gap: 10px; margin-bottom: 18px; }
+    .topbar > div:not(.search) { min-width: 0; flex: 1 1 auto; }
+    .topbar .search { order: 10; flex: 1 1 100%; min-width: 0; }
+    .topbar h2 { font-size: 20px; }
+    .grid-form { grid-template-columns: 1fr; }
+    .overlay { padding: 10px; }
+    .modal { max-height: 94vh; }
+    .drawer { width: 100%; }
+    .bulkbar { gap: 8px; }
+  }
+  .logout-btn {
+    margin-top: 12px; width: 100%; height: 36px; border-radius: 10px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: var(--side-text);
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 12px; font-weight: 600;
+    transition: .2s;
+  }
+  .logout-btn:hover { color: #fff; border-color: var(--danger); background: rgba(222,68,89,.12); }
+  .logout-btn svg { width: 15px; height: 15px; }
+  .logout-btn:disabled { opacity: .6; cursor: default; }
+  .ver-link { display: flex; align-items: center; gap: 10px; margin-top: 2px; padding: 9px 12px; border-radius: 11px; color: var(--side-text); text-decoration: none; font-size: 13px; font-weight: 600; transition: background .2s, color .2s; }
+  .ver-link:hover { background: rgba(255,255,255,.06); color: #fff; }
+  .ver-link svg { width: 17px; height: 17px; flex: none; }
+  .ver-link svg:last-child { width: 13px; height: 13px; opacity: .55; }
+  .ver-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    aside#sidebar, .scrim { transition: none !important; }
+  }
+/* TELYX visual refresh — presentation only */
+:root{--bg:#edf1f7;--surface:#fff;--surface-2:#f6f8fc;--border:#dfe6ef;--text:#14213a;--muted:#65748b;--accent:#087f83;--accent-2:#10b9ad;--accent-soft:rgba(8,127,131,.10);--side:#101b30;--side-text:#aebdd3;--shadow:0 2px 5px #14213a06,0 12px 30px #14213a09;--radius:18px;--ring:0 0 0 3px #10b9ad26}
+body.dark{--bg:#0b1220;--surface:#131e30;--surface-2:#19263a;--border:#293a50;--text:#eaf1fa;--muted:#a0aec3;--accent:#39d0c3;--accent-2:#13a89d;--accent-soft:#39d0c316;--side:#080f1c;--shadow:0 8px 26px #0003}
+body{background-image:radial-gradient(ellipse at 85% 0%,#14b8a60c,transparent 45%),radial-gradient(ellipse at 0% 100%,#6479ce0d,transparent 50%);font-family:var(--font-fa);-webkit-font-smoothing:antialiased}
+body[lang=en],html[lang=en] body{font-family:var(--font-en)}
+#sidebar{background:radial-gradient(ellipse at 0% 0%,#1d3854 0%,transparent 55%),linear-gradient(165deg,#111e33 0%,#0a1426 100%);border-inline-end:1px solid #ffffff0d;box-shadow:4px 0 28px #10213b15}
+.brand{border-color:#ffffff15}.brand h1{font-size:21px;font-weight:800;letter-spacing:1.6px}.brand small{color:#aebed3}.logo.logo-mark{background:linear-gradient(145deg,#25445e,#122237);border:1px solid #ffffff22;box-shadow:0 4px 18px #0003}.nav-label{color:#8396b0;letter-spacing:.7px;font-weight:600}.nav-item{border:1px solid transparent;font-weight:500;min-height:44px}.nav-item:hover{background:#ffffff09;border-color:#ffffff0b}.nav-item.active,body[dir=ltr] .nav-item.active{background:linear-gradient(110deg,#0b8d8a,#126174);border-color:#5ce8d34a;box-shadow:0 5px 16px #00a99a25,inset 0 1px 0 #ffffff20;color:#fff}.nav-item.active svg{filter:drop-shadow(0 0 5px #80f5e766)}.nav-count{background:#ffffff12}.side-foot{background:#ffffff06;border-color:#ffffff15;box-shadow:inset 0 1px 0 #ffffff08}.logout-btn,.ver-link{border-radius:11px}
+.topbar{padding-block-end:17px;border-bottom:1px solid var(--border)}.topbar h2{font-size:25px;font-weight:800;letter-spacing:-.4px}.topbar p{font-size:13px}.search{border-radius:12px;box-shadow:0 2px 6px #15213a06}.btn{border-radius:11px;box-shadow:0 2px 4px #14213a06}.btn-primary{background:linear-gradient(125deg,#078a86,#086b87);color:white;box-shadow:0 5px 14px #087f8330}.btn-primary:hover{background:linear-gradient(125deg,#0ba99c,#087b98);box-shadow:0 7px 18px #087f8340}.btn-sm,.btn-icon{border-radius:9px}.btn-danger{box-shadow:none}.btn:disabled{box-shadow:none}
+.card{border:1px solid var(--border);box-shadow:var(--shadow);background:var(--surface)}.card h3{font-size:16px;font-weight:750}.card-head{padding-bottom:10px;border-bottom:1px solid var(--border)}.kpi{overflow:hidden;background:linear-gradient(145deg,var(--surface),var(--surface-2));min-height:116px}.kpi .lbl{font-weight:600;padding-inline-end:43px}.kpi .val{font-size:29px;font-weight:800;letter-spacing:-.8px}.kpi .ic{border-radius:13px;box-shadow:inset 0 1px 0 #ffffff32}.kpi:nth-child(2) .ic{background:#6479de18;color:#7185e5}.kpi:nth-child(3) .ic{background:#df9d3020;color:var(--warn)}.kpi:nth-child(4) .ic{background:#0fa8af19;color:var(--accent)}.kpi:nth-child(5) .ic{background:#9b75e51a;color:#9b75e5}.kpi::after{height:2px;opacity:.65}.kpi:hover{box-shadow:0 12px 30px #087f8319}.seg{border-radius:10px}.seg button.on{background:var(--accent);color:white;box-shadow:0 2px 6px #087f8328}body.dark .seg button.on{color:#092123}.chart{filter:drop-shadow(0 3px 4px #087f8309)}.chart text{font-size:11px}.legend i,.legend-h i{border-radius:50%}.donut-wrap svg{filter:drop-shadow(0 4px 8px #087f8315)}.feed-item{align-items:center}.ico{border-radius:10px}.health-row{border-radius:10px;background:var(--surface-2)}.tag-ok,.tag-warn,.tag-bad{padding:3px 9px;border-radius:20px}.tag-ok{background:#16a57314}.tag-warn{background:#dd8a1c17}.tag-bad{background:#de445915}
+.table-card{padding:0}.table-card .card-head{padding:17px 20px;margin:0}.table-wrap th{background:var(--surface-2);color:var(--muted);font-weight:700;letter-spacing:.1px}.table-wrap td{border-bottom-color:var(--border)}.table-wrap tbody tr:nth-child(even){background:color-mix(in srgb,var(--surface-2) 45%,var(--surface))}.table-wrap tbody tr:hover{background:var(--accent-soft)}.avatar{border-radius:11px;box-shadow:inset 0 0 0 1px #ffffff30}.pill{font-weight:650;padding:4px 10px}.bar{height:7px;background:var(--border)}.bar.lg{height:10px}.bar>span{box-shadow:inset 0 1px 0 #ffffff35}.switch .track{box-shadow:inset 0 1px 3px #0001}.switch input:checked+.track{background:linear-gradient(100deg,#078a86,#10b9ad)}.chip{border-radius:9px;padding:8px 13px;transition:background .18s,border-color .18s}.chip:hover{border-color:var(--accent)}.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}.bulkbar{background:var(--accent-soft);border-color:var(--accent)}
+.field>label{color:var(--text);font-weight:650}.input,.select,.textarea{background:var(--surface-2);border-radius:10px;box-shadow:inset 0 1px 2px #14213a04}.input:hover,.select:hover,.textarea:hover{border-color:var(--muted)}.input:focus,.select:focus,.textarea:focus{background:var(--surface)}.set-section h3{font-size:17px}.section-title,.section-mini{font-weight:750}.alert.info{border-color:#10b9ad38;background:linear-gradient(110deg,var(--accent-soft),var(--surface))}.alert.warn{color:var(--warn)}.settings-card{box-shadow:var(--shadow)}.unsaved{box-shadow:0 8px 30px #14213a18}.server .top .ico{width:42px;height:42px;border-radius:13px}.server .top b{font-size:16px}.server .meta>div{border-radius:11px;background:var(--surface-2)}.server .meta b{font-size:17px}.server{transition:box-shadow .2s}.server:hover{box-shadow:0 8px 24px #087f8315}.sp-tag{border-radius:7px;color:var(--accent)}
+.overlay{background:#07122188;backdrop-filter:blur(7px)}.modal{border-radius:22px;box-shadow:0 30px 90px #0005}.modal-head,.modal-foot{background:var(--surface-2)}.modal-head{border-radius:22px 22px 0 0}.modal-foot{border-radius:0 0 22px 22px}.drawer{color:var(--text)}.linkbox{border-radius:12px}.toast{border:1px solid #ffffff18}.dot{box-shadow:0 0 0 4px #16a57319}::selection{background:#10b9ad35}*{scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+@media(max-width:980px){.topbar h2{font-size:21px}.topbar{padding-block-end:12px}.kpi .val{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+#serverGrid{display:grid;grid-template-columns:1fr;gap:18px}.bot-hero{display:flex;align-items:center;gap:18px;padding:24px;background:linear-gradient(115deg,var(--surface),var(--accent-soft));overflow:hidden}.bot-emblem{width:62px;height:62px;border-radius:18px;background:linear-gradient(145deg,#168eb9,#27b9df);color:white;display:grid;place-items:center;flex:none;box-shadow:0 8px 20px #169ac32b}.bot-emblem svg{width:32px;height:32px}.bot-eyebrow{font:600 10px var(--font-en);letter-spacing:1.6px;color:var(--muted);margin-bottom:5px}.bot-hero h3{font-size:23px;margin-bottom:3px}.bot-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}.bot-form,.bot-status{padding:24px}.bot-form form{display:grid;gap:22px}.bot-form .field label{font-size:13px;color:var(--text)}.bot-actions{display:flex;gap:10px;flex-wrap:wrap;padding-top:8px}.bot-profile{display:flex;align-items:center;gap:12px;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;margin:18px 0}.small-emblem{width:42px;height:42px;border-radius:12px}.small-emblem svg{width:23px;height:23px}.bot-details{padding:6px 0 18px;gap:14px}.bot-control{border-top:1px solid var(--border);padding:17px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}.bot-status #botTest{width:100%}.bot-note{display:flex;gap:14px;align-items:flex-start}.bot-note p{margin:4px 0 8px;font-size:13px}.bot-note a{color:var(--accent);font-weight:600;text-decoration:none}.bot-result{margin-top:16px;padding:12px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:13px}.bot-result.bot-error{background:rgba(222,68,89,.1);color:var(--danger)}.bot-control input:disabled{cursor:not-allowed}.bot-control input:disabled+.track{opacity:.5}@media(max-width:850px){.bot-layout{grid-template-columns:1fr}.bot-hero{flex-wrap:wrap}.bot-form,.bot-status{padding:18px}}
+
+/* Dashboard visual refinement — existing layout and data retained. */
+#page-dashboard{--dash-teal:#0d9488;--dash-blue:#4779d7;--dash-amber:#c58b32}
+#page-dashboard .card{border-radius:18px;border:1px solid var(--border);box-shadow:0 2px 3px #10243b06,0 8px 26px #10243b08;background:var(--surface)}
+#page-dashboard .grid-kpi,#page-dashboard .grid-2,#page-dashboard .grid-2b{gap:18px;margin-bottom:20px}
+#page-dashboard .kpi{min-height:144px;padding:22px;isolation:isolate;background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--kcolor) 8%,transparent),transparent 70%),var(--surface);--kcolor:var(--dash-teal)}
+#page-dashboard .kpi:nth-child(2){--kcolor:var(--dash-blue)}#page-dashboard .kpi:nth-child(3){--kcolor:var(--dash-amber)}#page-dashboard .kpi:nth-child(4){--kcolor:#6475bd}
+#page-dashboard .kpi .ic{width:44px;height:44px;background:color-mix(in srgb,var(--kcolor) 12%,transparent);color:var(--kcolor);border:1px solid color-mix(in srgb,var(--kcolor) 16%,transparent);border-radius:13px;top:20px;inset-inline-end:20px;box-shadow:none}
+#page-dashboard .kpi .lbl{font-size:12px;font-weight:650;padding-inline-end:48px}#page-dashboard .kpi .val{font-size:32px;line-height:1.35;letter-spacing:-1.1px;margin-top:12px;font-weight:750}#page-dashboard .kpi .delta{margin-top:5px;font-size:12px}#page-dashboard .kpi:after{width:100%;height:3px;background:linear-gradient(90deg,var(--kcolor),transparent);opacity:.85}
+#page-dashboard .grid-2>.card,#page-dashboard .grid-2b>.card{padding:23px}
+#page-dashboard h3{font-size:16px;font-weight:700;letter-spacing:-.25px}#page-dashboard .sub{font-size:12px;margin-top:4px;margin-bottom:19px}#page-dashboard .card-head{margin-bottom:15px;padding-bottom:15px;border-bottom:1px solid var(--border)}#page-dashboard .card-head .sub{margin-bottom:0}
+#page-dashboard .chart{height:268px;filter:none}#page-dashboard .chart .gl{stroke-dasharray:3 5}#page-dashboard .legend-h{gap:18px;margin:6px 0 12px}#page-dashboard .seg{padding:4px;border-radius:10px}#page-dashboard .seg button{padding:6px 13px}#page-dashboard .seg button.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 5px #00000012}
+#page-dashboard .donut-wrap{gap:22px;min-height:235px;flex-wrap:wrap;justify-content:center;align-content:center}#page-dashboard #donut{width:152px;height:152px;filter:none;flex:none}#page-dashboard .legend{min-width:125px;gap:12px}#page-dashboard .legend>div{padding:5px 0;border-bottom:1px solid var(--border)}#page-dashboard .legend>div:last-child{border:0}#page-dashboard .legend .num{font-weight:700;color:var(--text)}
+#page-dashboard .feed-item{padding:13px 0;gap:12px;align-items:center}#page-dashboard .feed-item .ico{width:36px;height:36px;border-radius:11px;border:1px solid color-mix(in srgb,var(--accent) 12%,transparent)}#page-dashboard .feed-item .ico svg{width:17px;height:17px}#page-dashboard .feed-item small{margin-top:4px}
+#page-dashboard .health{gap:12px}#page-dashboard .health-row{padding:15px 14px;border-radius:12px;background:var(--surface-2)}#page-dashboard .health-row>span:first-child{font-weight:550}#page-dashboard .tag-ok,#page-dashboard .tag-warn,#page-dashboard .tag-bad{font-size:11px;padding:4px 10px;display:inline-flex;align-items:center;gap:6px}#page-dashboard .tag-ok:before,#page-dashboard .tag-warn:before,#page-dashboard .tag-bad:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+body.dark #page-dashboard .card{box-shadow:0 6px 24px #00000020}body.dark #page-dashboard .kpi{background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--kcolor) 13%,transparent),transparent 70%),var(--surface)}
+@media(max-width:560px){#page-dashboard .grid-2>.card,#page-dashboard .grid-2b>.card{padding:16px}#page-dashboard .kpi{min-height:125px;padding:18px}#page-dashboard .chart{height:220px}#page-dashboard .donut-wrap{min-height:0;padding:12px 0}}
+
+
+/* TELYX dashboard — high contrast, editorial analytics design */
+#page-dashboard{--dash-ink:#111e33;--dash-mint:#50e3c2;--dash-panel:#11243a;--dash-line:#263e54}
+#page-dashboard .grid-kpi{gap:16px;margin-bottom:24px}
+#page-dashboard .kpi{--tile:#078477;min-height:180px;padding:20px 21px 24px;border:0;border-radius:20px;background:linear-gradient(145deg,var(--tile),color-mix(in srgb,var(--tile) 62%,#091d33));color:white;box-shadow:0 12px 24px color-mix(in srgb,var(--tile) 23%,transparent);position:relative;overflow:hidden}
+#page-dashboard .kpi:nth-child(2){--tile:#4659b0}#page-dashboard .kpi:nth-child(3){--tile:#a76a24}#page-dashboard .kpi:nth-child(4){--tile:#1c3e68}
+#page-dashboard .kpi::before{content:'';position:absolute;width:168px;height:168px;border:1px solid #ffffff25;border-radius:50%;right:-65px;bottom:-87px;box-shadow:0 0 0 22px #ffffff08,0 0 0 46px #ffffff08;pointer-events:none}
+#page-dashboard .kpi::after{display:none}
+#page-dashboard .kpi .ic{position:relative;inset:auto;width:37px;height:37px;border-radius:11px;background:#ffffff20;border:1px solid #ffffff28;color:#fff;box-shadow:none;margin-bottom:12px}
+#page-dashboard .kpi .lbl{color:#ffffffe0;font-size:12px;padding:0;font-weight:600;position:relative}
+#page-dashboard .kpi .val{color:white;font-size:35px;font-weight:750;line-height:1.2;margin:5px 0 8px;letter-spacing:-1.3px;position:relative}
+#page-dashboard .kpi .delta,#page-dashboard .kpi .delta.warn{color:#ffffffe0;font-size:11px;position:relative}
+body.dark #page-dashboard .kpi{background:linear-gradient(145deg,var(--tile),color-mix(in srgb,var(--tile) 62%,#091d33));box-shadow:0 8px 24px #0003}
+#page-dashboard .grid-2{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:20px;margin-bottom:20px}
+#page-dashboard .grid-2>.card:first-child{--text:#f2f7ff;--muted:#a9bdd0;--border:#2c435a;--surface:#172c43;--surface-2:#1d344c;background:linear-gradient(155deg,#172e45,#0d1d30);border:1px solid #28435b;box-shadow:0 12px 28px #142c4829;color:var(--text);padding:24px;border-radius:20px;min-height:355px}
+#page-dashboard .grid-2>.card:first-child .card-head{border-color:#ffffff18}
+#page-dashboard .grid-2>.card:first-child .seg{background:#ffffff0b;border-color:#ffffff20}
+#page-dashboard .grid-2>.card:first-child .seg button.on{background:#50e3c2;color:#10352e}
+#page-dashboard #chartDash{height:270px;overflow:visible}
+#page-dashboard #chartDash .gl{stroke:#ffffff17;stroke-dasharray:0}
+#page-dashboard #chartDash text{fill:#b5c5d6;font-size:11px}
+#page-dashboard #chartDash path[stroke]{stroke-width:3.1;filter:drop-shadow(0 2px 3px #0003)}
+#page-dashboard #chartDash circle{stroke:#14283d;stroke-width:1.8}
+#page-dashboard .grid-2>.card:nth-child(2){border-radius:20px;padding:24px;min-height:355px}
+#page-dashboard .donut-wrap{flex-direction:column;flex-wrap:nowrap;align-items:center;gap:15px;min-height:0}
+#page-dashboard #donut{width:160px;height:160px}
+#page-dashboard .legend{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+#page-dashboard .legend>div{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px;gap:6px;font-size:11px;flex-wrap:wrap}
+#page-dashboard .grid-2b{gap:20px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+#page-dashboard .grid-2b>.card{border-radius:20px;padding:23px}
+#page-dashboard .grid-2b h3,#page-dashboard .grid-2>.card:nth-child(2) h3{display:flex;align-items:center;gap:10px;font-size:17px}
+#page-dashboard .grid-2b h3::before,#page-dashboard .grid-2>.card:nth-child(2) h3::before{content:'';height:19px;width:4px;background:var(--accent);border-radius:5px}
+#page-dashboard #feed{position:relative}
+#page-dashboard .feed-item{border:0;border-radius:12px;padding:10px;margin-bottom:5px;background:var(--surface-2);align-items:center;gap:12px}
+#page-dashboard .feed-item .ico{background:var(--accent-soft);border:0;width:38px;height:38px}
+#page-dashboard .feed-item small{font-size:11px;margin-top:3px}
+#page-dashboard .health-row{min-height:60px;border-radius:12px;padding:14px 15px;border:1px solid var(--border);background:var(--surface-2)}
+#page-dashboard .health-row>span:last-child::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block;margin-inline-end:6px}
+@media(max-width:1180px){#page-dashboard .grid-2,#page-dashboard .grid-2b{grid-template-columns:1fr}#page-dashboard .donut-wrap{flex-direction:row}#page-dashboard .legend{flex:1}}
+@media(max-width:560px){#page-dashboard .kpi{min-height:150px;padding:17px}#page-dashboard .grid-2>.card:first-child,#page-dashboard .grid-2>.card:nth-child(2),#page-dashboard .grid-2b>.card{padding:16px;min-height:0}#page-dashboard .donut-wrap{flex-direction:column}#page-dashboard #chartDash{height:200px}#page-dashboard .kpi .val{font-size:30px}}
+
+
+/* Keep language controls in a constant physical position across locales. */
+.topbar{direction:ltr}
+.topbar>div:not(.spacer){min-width:0}
+@media(min-width:981px){.topbar>div:not(.spacer){flex:1 1 0}.topbar>.spacer{display:none}.topbar .search{flex:0 1 280px;min-width:180px}}
+@media(max-width:980px){.topbar>.spacer{display:none}.topbar>div:not(.spacer){flex:1 1 0;min-width:0}}
+
+
+
+/* Keep sign-in layout anchored when the language changes. */
+
+/* Isolate mixed-direction text inside Telegram setup instructions. */
+#serverGrid .bot-note{align-items:flex-start;gap:12px;text-align:start}
+#serverGrid .bot-guide-content{min-width:0;flex:1;line-height:1.9;text-align:start}
+#serverGrid .bot-guide-content b{display:block;font-size:15px;margin-bottom:8px}
+#serverGrid .bot-guide-steps{margin:0 0 12px;padding-inline-start:22px;color:var(--text);font-size:13px;text-align:start}
+#serverGrid .bot-guide-steps li{padding-inline-start:3px;margin:0 0 7px;overflow-wrap:break-word}
+#serverGrid .bot-guide-steps li::marker{color:var(--accent);font-weight:700}
+#serverGrid .bot-guide-content bdi{direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-family:var(--font-en)}
+#serverGrid .bot-guide-hint{border-top:1px solid var(--border);padding-top:12px;margin:0 0 10px;text-align:start;line-height:1.95}
+#serverGrid .bot-guide-content a{display:inline-block;direction:ltr;unicode-bidi:isolate}
+@media(max-width:560px){#serverGrid .bot-note{padding:18px;gap:10px}#serverGrid .bot-guide-steps{font-size:13px}#serverGrid .bot-note .ico{width:30px;height:30px}}
+
+  /* Sidebar support links */
+
+</style>
+
+<style>
+.expiry-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:22px}
+.expiry-heading>label:first-child{font-size:12px;color:var(--muted);font-weight:600}
+.expiry-mode{display:inline-flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);font-weight:600;cursor:pointer}
+.expiry-mode .switch{direction:ltr}
+.expiry-days{display:grid;gap:5px}
+.expiry-number{position:relative;display:flex;align-items:center;gap:8px}
+.expiry-number .input{flex:1;min-width:0}
+.expiry-number>span{padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--muted);font-size:12px;white-space:nowrap}
+</style>
+<style>
+</style>
+<style>
+.lang-switch{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 12px Inter,Vazirmatn,sans-serif;cursor:pointer;white-space:nowrap} .lang-switch::before{content:"";width:16px;height:16px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* Login text alignment: fixed left edge in both languages. */
+</style>
+<style>
+/* Users: compact responsive management workspace */
+#page-users .clients-overview{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:16px 8px;margin-bottom:16px;overflow:hidden}
+#page-users .client-stat{padding:9px 16px;border:0;border-inline-end:1px solid var(--border);background:none;text-align:left;color:var(--text);font:inherit;cursor:pointer;min-width:0;display:grid;gap:4px;position:relative}
+#page-users .client-stat:last-child{border:0}#page-users .client-stat:hover{background:var(--surface-2)}#page-users .client-stat.current{background:var(--accent-soft);border-radius:11px}
+#page-users .client-stat-label{color:var(--muted);font-size:12px;line-height:1.55}#page-users .client-stat-value{display:flex;align-items:center;gap:9px;font-size:25px;font-weight:750;line-height:1.3}
+#page-users .status-dot{height:8px;width:8px;flex:none;border-radius:50%;background:#738399}#page-users .status-dot.active{background:#20b884}#page-users .status-dot.expiring{background:#e8a12c}#page-users .status-dot.expired{background:#e35465}#page-users .status-dot.over{background:#d38431}#page-users .status-dot.all{background:var(--accent)}
+#page-users .clients-list{padding:0;overflow:visible}#page-users .clients-toolbar{display:flex;gap:10px;align-items:center;padding:17px 18px;border-bottom:1px solid var(--border);flex-wrap:wrap}#page-users .clients-heading{min-width:0}#page-users .clients-heading h3{margin:0;font-size:17px}#page-users .clients-heading .small{font-size:11px}
+#page-users .clients-controls{padding:14px 18px;display:grid;gap:13px;border-bottom:1px solid var(--border)}#page-users .chips{gap:6px}#page-users .chip{border-radius:8px;padding:7px 10px}#page-users .chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}#page-users .clients-sort-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#page-users .clients-sort{display:flex;align-items:center;gap:6px;min-width:0}#page-users .clients-sort svg{width:18px;height:18px;flex:none;color:var(--muted)}#page-users .clients-sort select{width:auto;min-width:130px;max-width:180px;min-height:36px;font-size:12px;padding:5px 8px}#page-users #bulkHost:not(:empty){padding:12px 14px 0}#page-users .bulkbar{margin-bottom:10px}#page-users .clients-mobile{display:none}
+#page-users .clients-pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 18px;border-top:1px solid var(--border)}#page-users .page-buttons{display:flex;gap:5px;align-items:center;flex-wrap:wrap}#page-users .page-buttons .btn{width:34px;height:34px;padding:0;border-radius:8px}#page-users .page-buttons .current{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+#page-users .client-card{background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:12px;position:relative;min-width:0}#page-users .client-card.is-sel{border-color:var(--accent);background:var(--accent-soft)}#page-users .client-card:has(details[open]){z-index:5}#page-users .client-card-top{display:flex;align-items:center;gap:8px;min-width:0}#page-users .client-identity{display:flex;align-items:center;gap:6px;min-width:0;flex:1}#page-users .client-identity b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr}#page-users .client-card-top .btn-icon{height:32px;width:32px;border-radius:8px;flex:none;background:transparent;box-shadow:none}#page-users .client-card-top .switch{margin:0 2px;flex:none}#page-users .client-card-top .checkbox{flex:none}#page-users .client-card-top svg{width:17px;height:17px}#page-users .client-note{font-size:11px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere;margin-top:8px;text-align:left}#page-users .client-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px;font-size:10px;color:var(--muted)}#page-users .client-meta .pill{font-size:10px;padding:2px 7px}#page-users .client-meta .client-sponsor{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#page-users .client-usage{margin-top:11px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);padding:7px 9px;border-radius:9px;font-size:11px;color:var(--text)}#page-users .client-usage .bar{flex:1;min-width:24px;height:6px}#page-users .client-usage .num{font-size:10px;white-space:nowrap}#page-users .client-menu{position:relative;flex:none}#page-users .client-menu summary{list-style:none;cursor:pointer;display:grid;place-items:center}#page-users .client-menu summary::-webkit-details-marker{display:none}#page-users .client-menu-list{position:absolute;right:0;top:calc(100% + 6px);min-width:170px;padding:5px;background:var(--surface);border:1px solid var(--border);border-radius:11px;box-shadow:0 10px 32px #0003;z-index:10}#page-users .client-menu-list button{display:flex;align-items:center;gap:9px;width:100%;padding:10px;border:0;background:transparent;border-radius:7px;text-align:left;font:inherit;font-size:12px;color:var(--text);cursor:pointer}#page-users .client-menu-list button:hover{background:var(--accent-soft)}#page-users .client-menu-list button.danger{color:var(--danger)}
+@media(max-width:1180px){#page-users .clients-overview{grid-template-columns:repeat(3,minmax(0,1fr))}#page-users .client-stat{border:0}#page-users .client-stat:nth-child(-n+3){border-bottom:1px solid var(--border)}}
+@media(max-width:760px){#page-users .clients-overview{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:0;margin-bottom:12px}#page-users .client-stat{padding:10px 12px;border:0!important}#page-users .client-stat:nth-child(-n+4){border-bottom:1px solid var(--border)!important}#page-users .client-stat:nth-child(odd){border-right:1px solid var(--border)!important}#page-users .client-stat-value{font-size:22px}#page-users .clients-toolbar{padding:12px;gap:7px}#page-users .clients-heading h3{font-size:14px}#page-users .clients-heading .small{font-size:10px}#page-users .clients-toolbar .btn{height:36px;font-size:11px;padding:0 9px}#page-users .clients-toolbar .btn svg{width:15px;height:15px}#page-users .clients-export span{display:none}#page-users .clients-controls{padding:11px 12px;gap:11px}#page-users .chip{padding:5px 8px;font-size:11px}#page-users .clients-desktop{display:none}#page-users .clients-mobile:not([hidden]){display:grid;gap:9px;padding:10px}#page-users .clients-pagination{padding:12px;justify-content:center}#page-users .clients-pagination .small{width:100%;text-align:center}#page-users .clients-sort-row .check-row{font-size:12px}#page-users .clients-sort select{min-width:105px;max-width:145px}#page-users .bulkbar .select{min-width:0;max-width:100%}#page-users .client-card .switch{width:38px}#page-users .client-card-top .btn-icon{width:30px;height:32px}}
+</style>
+<style>
+@media(min-width:761px){
+#page-users .clients-overview{padding:7px 5px;margin-bottom:10px;grid-template-columns:repeat(6,minmax(0,1fr));border-radius:12px}
+#page-users .client-stat{padding:6px 10px;gap:3px;border:0;border-inline-end:1px solid var(--border)}
+#page-users .client-stat:last-child{border:0}#page-users .client-stat-label{font-size:11px}#page-users .client-stat-value{font-size:21px}
+#page-users .clients-toolbar{padding:9px 12px;gap:7px}#page-users .clients-toolbar .btn{min-height:32px;height:32px;padding:0 10px;font-size:12px}#page-users .clients-heading h3{font-size:15px}
+#page-users .clients-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 12px;gap:8px}#page-users .clients-sort-row{gap:8px}#page-users .clients-sort-row .spacer{display:none}#page-users .clients-sort select{min-height:30px;height:30px}#page-users .chip{padding:4px 8px;font-size:11px}
+#page-users #usersTable{min-width:790px}#page-users #usersTable th,#page-users #usersTable td{padding:7px 8px;font-size:12px}#page-users #usersTable th:first-child{width:30px!important}#page-users #usersTable th{font-size:11px}#page-users .user-cell{gap:7px}#page-users .user-cell b{font-size:12px;max-width:145px}#page-users .avatar{width:27px;height:27px;border-radius:8px;font-size:11px}#page-users .quota-cell{min-width:125px}#page-users .quota-cell .txt{font-size:10px;margin-bottom:4px;gap:5px}#page-users .quota-cell .bar{height:5px}#page-users .row-actions{gap:3px}#page-users .row-actions .btn{width:27px;height:27px;min-height:27px;padding:0;border-radius:7px}#page-users .row-actions svg{width:14px;height:14px}#page-users #usersTable .pill{font-size:10px;padding:3px 6px}#page-users .clients-pagination{padding:8px 12px}#page-users .page-buttons .btn{width:29px;height:29px;min-height:29px}#page-users .bulkbar{padding:6px 9px;margin-bottom:6px;gap:6px}
+}
+@media(min-width:761px) and (max-width:1050px){#page-users .clients-overview{grid-template-columns:repeat(3,minmax(0,1fr))}#page-users .client-stat:nth-child(-n+3){border-bottom:1px solid var(--border)}}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside id="sidebar" aria-label="Main navigation">
+    <div class="brand">
+      <div class="logo logo-mark" aria-label="TELYX">
+        <img class="logo-img" alt="" src="data:image/png;base64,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" width="30" height="30" />
+      </div>
+      <div>
+        <h1>TELYX Panel</h1>
+        <small data-t="brand.sub"></small>
+      </div>
+      <button class="btn btn-icon theme-btn" id="themeBtn" type="button" aria-label="theme">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+
+    <div class="nav-label" data-t="nav.main"></div>
+    <nav>
+      <button class="nav-item" data-nav="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        <span data-t="nav.dashboard"></span>
+      </button>
+      <button class="nav-item" data-nav="users">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M16 11a4 4 0 1 0 0-8"/><path d="M22 21c0-2.8-1.6-5.2-4-6.3"/></svg>
+        <span data-t="nav.users"></span>
+        <span class="nav-count num" id="navUsers">0</span>
+      </button>
+      <button class="nav-item" data-nav="sponsors">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.5 6.7 19.1l1-5.8-4.2-4.1 5.9-.9z"/></svg>
+        <span data-t="nav.sponsors"></span>
+        <span class="nav-count num" id="navSponsors">0</span>
+      </button>
+      <button class="nav-item" data-nav="traffic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+        <span data-t="nav.traffic"></span>
+      </button>
+      <button class="nav-item" data-nav="servers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 3 2 11l7 3 3 7 10-18Z"/><path d="m9 14 7-6"/></svg>
+        <span data-t="nav.servers"></span>
+      </button>
+      <div class="nav-label" data-t="nav.system"></div>
+      <button class="nav-item" data-nav="logs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+        <span data-t="nav.logs"></span>
+      </button>
+      <button class="nav-item" data-nav="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+        <span data-t="nav.settings"></span>
+      </button>
+    </nav>
+
+    <div class="side-foot">
+      <div class="srv"><span class="dot" id="engineDot" hidden></span><span id="engineLabel">—</span></div>
+      <div><span data-t="foot.uptime"></span> <span class="num" id="uptime"></span></div>
+      <button class="logout-btn" id="logoutBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+        <span data-t="btn.logout"></span>
+      </button>
+    </div>
+    <div class="ver-link version-display">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9.5V6.4L12 3l9 3.4v11.2L12 21l-9-3.4V9.5zM3 6.4l9 3.8 9-3.8M12 10.2V21"/></svg>
+      <span data-t="foot.version">نسخه</span>
+      <span class="spacer"></span>
+      <span class="num" id="versionLabel">—</span>
+    </div>
+  </aside>
+
+  <div class="scrim" id="scrim" aria-hidden="true"></div>
+
+  <!-- ============ MAIN ============ -->
+  <main id="main">
+    <div class="alert warn" id="stateStatus" role="status" style="margin-bottom:18px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+      <div id="stateStatusText">در حال دریافت داده‌ها…</div>
+      <button class="btn btn-sm" type="button" id="stateRetry" hidden>تلاش دوباره</button>
+    </div>
+    <header class="topbar">
+      <button class="btn btn-icon-lg menu-toggle" id="menuBtn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      </button>
+      <div>
+        <h2 id="pageTitle"></h2>
+        <p id="pageSub"></p>
+      </div>
+      <div class="spacer"></div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="search" type="search" autocomplete="off" />
+      </label>
+    </header>
+
+    <!-- ---------- DASHBOARD ---------- -->
+    <section class="page" id="page-dashboard">
+      <div class="grid-kpi" id="kpis"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div><h3 data-t="chart.title"></h3><div class="sub" data-t="chart.sub"></div></div>
+            <div class="spacer"></div>
+            <div class="seg" data-seg="range"><button data-v="7" data-t="range.7"></button><button data-v="30" data-t="range.30"></button></div>
+          </div>
+          <div class="legend-h"><span><i style="background:#14b8a6"></i><span data-t="chart.out"></span></span><span><i style="background:#d6a338"></i><span data-t="chart.in"></span></span></div>
+          <svg class="chart" id="chartDash" viewBox="0 0 800 240" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+        <div class="card">
+          <h3 data-t="donut.title"></h3>
+          <div class="sub" data-t="donut.sub"></div>
+          <div class="donut-wrap">
+            <svg width="124" height="124" viewBox="0 0 42 42" id="donut" aria-hidden="true"></svg>
+            <div class="legend" id="donutLegend"></div>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2b">
+        <div class="card">
+          <h3 data-t="activity.title"></h3>
+          <div class="sub" data-t="activity.sub"></div>
+          <div id="feed"></div>
+        </div>
+        <div class="card">
+          <h3 data-t="health.title"></h3>
+          <div class="sub" data-t="health.sub"></div>
+          <div class="health" id="health"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- USERS ---------- -->
+    <section class="page" id="page-users">
+      <div class="card clients-overview" id="clientsOverview"></div>
+      <div class="card clients-list">
+        <div class="clients-toolbar">
+          <div class="clients-heading"><h3 data-t="nav.users"></h3><span class="muted small" id="clientsCount"></span></div>
+          <div class="spacer"></div>
+          <button class="btn clients-export" data-act="export-csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span data-t="btn.export"></span></button>
+          <button class="btn btn-primary" data-act="new-user"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span data-t="btn.new"></span></button>
+        </div>
+        <div class="clients-controls">
+          <div class="chips" id="filters"></div>
+          <div class="clients-sort-row">
+            <label class="check-row"><input type="checkbox" class="checkbox" id="mobileSelectAll"/><span data-t="clients.selectAll"></span></label>
+            <div class="spacer"></div>
+            <label class="clients-sort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16M7 12h10M10 18h4"/></svg><select id="clientSort" class="select" aria-label="Sort"></select></label>
+          </div>
+        </div>
+        <div id="bulkHost"></div>
+        <div class="table-wrap clients-desktop"><table id="usersTable"></table></div>
+        <div class="clients-mobile" id="userCards"></div>
+        <div id="usersEmpty" class="empty" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><div data-t="users.empty"></div></div>
+        <div class="clients-pagination" id="clientsPagination"></div>
+      </div>
+    </section>
+
+    <!-- ---------- SPONSORS ---------- -->
+    <section class="page" id="page-sponsors">
+      <div class="alert info" style="margin-bottom:16px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+        <div data-t="sp.explain"></div>
+      </div>
+      <div class="toolbar">
+        <div class="spacer"></div>
+        <button class="btn btn-primary" data-act="new-sponsor">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          <span data-t="btn.newSponsor"></span>
+        </button>
+      </div>
+      <div class="card table-card"><div class="table-wrap"><table id="sponsorTable"></table></div></div>
+    </section>
+
+    <!-- ---------- TRAFFIC ---------- -->
+    <section class="page" id="page-traffic">
+      <div class="grid-kpi" id="trafficKpis"></div>
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-head">
+          <div><h3 data-t="tr.chart"></h3><div class="sub" data-t="tr.chartSub"></div></div>
+          <div class="spacer"></div>
+          <div class="seg" data-seg="range"><button data-v="7" data-t="range.7"></button><button data-v="30" data-t="range.30"></button></div>
+        </div>
+        <svg class="chart" id="chartTraffic" viewBox="0 0 800 260" preserveAspectRatio="xMidYMid meet" style="height:260px"></svg>
+      </div>
+      <div class="card table-card">
+        <div style="padding:20px 20px 0"><h3 data-t="tr.top"></h3><div class="sub" data-t="tr.topSub"></div></div>
+        <div class="table-wrap"><table id="topTable"></table></div>
+      </div>
+    </section>
+
+    <!-- ---------- SERVERS ---------- -->
+    <section class="page" id="page-servers">
+      <div class="server-grid" id="serverGrid"></div>
+    </section>
+
+    <!-- ---------- LOGS ---------- -->
+    <section class="page" id="page-logs">
+      <div class="toolbar">
+        <div class="chips" id="logFilters"></div>
+        <div class="spacer"></div>
+        
+      </div>
+      <div class="card table-card"><div class="table-wrap"><table id="logTable"></table></div></div>
+    </section>
+
+    <!-- ---------- SETTINGS ---------- -->
+    <section class="page" id="page-settings">
+      <div class="card settings-card">
+        <div class="set-section">
+          <h3 data-t="set.general"></h3>
+          <div class="grid-form">
+            <div class="field"><label data-t="set.panelName"></label><input class="input" data-set="panelName" maxlength="40" /><div class="err" data-err="panelName"></div></div>
+            <div class="field"><label data-t="set.lang"></label>
+              <select class="select" data-set="lang"><option value="fa">فارسی</option><option value="en">English</option></select></div>
+            <div class="field"><label data-t="set.theme"></label>
+              <select class="select" data-set="theme"><option value="light" data-t="set.theme.light"></option><option value="dark" data-t="set.theme.dark"></option></select></div>
+            <div class="field"><label data-t="set.session"></label><input class="input ltr-input" type="number" min="5" max="1440" data-set="sessionMinutes" /><div class="hint" data-t="set.session.hint"></div><div class="err" data-err="sessionMinutes"></div></div>
+          </div>
+        </div>
+
+        <div class="set-section">
+          <h3 data-t="set.proxy"></h3>
+          <div class="grid-form">
+            <div class="field"><label data-t="set.publicHost"></label><input class="input ltr-input" data-set="publicHost" readonly /><div class="err" data-err="publicHost"></div></div>
+            <div class="field"><label data-t="set.publicPort"></label><input class="input ltr-input" type="number" min="1" max="65535" data-set="publicPort" readonly /><div class="err" data-err="publicPort"></div></div>
+            <p class="hint field full" data-t="set.direct"></p>
+          </div>
+        </div>
+
+        <div class="set-section">
+          <h3 data-t="set.sponsor"></h3>
+          <div class="field"><label data-t="set.defaultSponsor"></label><select class="select" data-set="defaultSponsor" id="defaultSponsorSel"></select><div class="hint" data-t="set.defaultSponsor.hint"></div></div>
+        </div>
+
+        <div class="set-section">
+          <h3 data-t="set.security"></h3>
+          <div class="field" style="max-width:260px"><label data-t="set.retention"></label><input class="input ltr-input" type="number" min="7" max="365" data-set="retentionDays" /><div class="err" data-err="retentionDays"></div></div>
+        </div>
+      </div>
+
+      <div class="unsaved" id="unsaved">
+        <span class="spacer" data-t="set.unsaved"></span>
+        <button class="btn" data-act="discard-settings"><span data-t="btn.discard"></span></button>
+        <button class="btn btn-primary" data-act="save-settings"><span data-t="btn.save"></span></button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ USER FORM MODAL ============ -->
+<div class="overlay" id="userOverlay" role="dialog" aria-modal="true" aria-labelledby="userTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="logo" style="width:36px;height:36px;font-size:16px">+</div>
+      <h3 id="userTitle"></h3>
+      <div class="spacer"></div>
+      <button class="btn btn-icon" data-act="close" aria-label="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <form class="modal-body" id="userForm" method="post" novalidate>
+      <div class="section-title" data-t="m.sec.id"></div>
+      <div class="grid-form">
+        <div class="field full"><label data-t="m.name"></label><input class="input ltr-input" name="name" maxlength="64" autocomplete="off" /><div class="err" data-err="name"></div><div class="hint" data-t="m.name.hint"></div></div>
+        <div class="field full"><label data-t="m.secret"></label>
+          <div class="input-row"><input class="input ltr-input mono" name="secret" maxlength="32" autocomplete="off" spellcheck="false" /><button type="button" class="btn btn-sm" data-act="regen-secret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><span data-t="btn.regen"></span></button></div>
+          <div class="err" data-err="secret"></div><div class="hint" data-t="m.secret.hint"></div></div>
+        <div class="field full"><label data-t="m.note"></label><textarea class="textarea" name="note" maxlength="200"></textarea><div class="err" data-err="note"></div></div>
+      </div>
+
+      <div class="section-title" data-t="m.sec.limits"></div>
+      <div class="grid-form">
+        <div class="field"><label data-t="m.quota"></label>
+          <div class="input-row"><input class="input ltr-input" type="number" min="0" step="0.1" name="quota" /><label class="check-row"><input type="checkbox" class="checkbox" name="unlimited" /><span data-t="m.unlimited"></span></label></div>
+          <div class="err" data-err="quota"></div></div>
+        <div class="field"><label data-t="m.period"></label>
+          <select class="select" name="period"><option value="none" data-t="p.none"></option><option value="daily" data-t="p.daily"></option><option value="weekly" data-t="p.weekly"></option><option value="monthly" data-t="p.monthly"></option></select>
+          <div class="err" data-err="period"></div></div>
+        <div class="field"><div class="expiry-heading"><label data-t="m.expiry"></label><label class="expiry-mode"><span id="expiryModeLabel" data-t="m.daysMode"></span><span class="switch" dir="ltr"><input type="checkbox" name="expiryMode" aria-labelledby="expiryModeLabel" /><span class="track"></span></span></label></div><input class="input ltr-input" type="date" name="expiry" /><div class="expiry-days" id="expiryDaysWrap" hidden><div class="expiry-number"><input class="input ltr-input" type="number" min="1" max="36500" step="1" name="expiryDays" value="30" /><span data-t="m.daysUnit"></span></div><div class="hint" data-t="m.daysHint"></div><div class="err" data-err="expiryDays"></div></div><div class="err" data-err="expiry"></div></div>
+        <div class="field"><label data-t="m.maxIps"></label><input class="input ltr-input" type="number" min="0" step="1" name="maxIps" /><div class="hint" data-t="m.zeroUnlimited"></div><div class="err" data-err="maxIps"></div></div>
+        <div class="field"><label data-t="m.maxTcp"></label><input class="input ltr-input" type="number" min="0" step="1" name="maxTcp" /><div class="hint" data-t="m.zeroUnlimited"></div><div class="err" data-err="maxTcp"></div></div>
+        <div class="field"><label data-t="m.speedUp"></label><input class="input ltr-input" type="number" min="0" step="0.1" name="speedUp" /><div class="hint" data-t="m.speed.hint"></div><div class="err" data-err="speedUp"></div></div>
+        <div class="field"><label data-t="m.speedDown"></label><input class="input ltr-input" type="number" min="0" step="0.1" name="speedDown" /><div class="hint" data-t="m.speed.hint"></div><div class="err" data-err="speedDown"></div></div>
+      </div>
+
+      <div class="section-title" data-t="m.sec.sponsor"></div>
+      <div class="field"><label data-t="m.sponsor"></label><select class="select" name="sponsor" id="userSponsorSel"></select><div class="hint" data-t="m.sponsor.hint"></div></div>
+    </form>
+    <div class="modal-foot">
+      <button class="btn" data-act="close" data-t="btn.cancel"></button>
+      <div class="spacer"></div>
+      <button class="btn btn-primary" data-act="save-user"><span data-t="btn.save"></span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SPONSOR FORM MODAL ============ -->
+<div class="overlay" id="sponsorOverlay" role="dialog" aria-modal="true">
+  <div class="modal sm">
+    <div class="modal-head"><h3 id="sponsorTitle"></h3><div class="spacer"></div>
+      <button class="btn btn-icon" data-act="close" aria-label="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <form class="modal-body" id="sponsorForm" method="post" novalidate>
+      <div class="field"><label data-t="sf.name"></label><input class="input" name="name" maxlength="60" /><div class="err" data-err="name"></div></div>
+      <div class="field"><label data-t="sf.handle"></label><input class="input ltr-input" name="handle" maxlength="40" placeholder="@channel" /><div class="err" data-err="handle"></div><div class="hint" data-t="sf.handle.hint"></div></div>
+      <div class="field"><label data-t="sf.tag"></label><input class="input ltr-input mono" name="tag" maxlength="32" spellcheck="false" autocomplete="off" /><div class="err" data-err="tag"></div><div class="hint" data-t="sf.tag.hint"></div></div>
+      <div class="field"><label data-t="sf.note"></label><input class="input" name="note" maxlength="120" /></div>
+    </form>
+    <div class="modal-foot">
+      <button class="btn" data-act="close" data-t="btn.cancel"></button>
+      <div class="spacer"></div>
+      <button class="btn btn-primary" data-act="save-sponsor"><span data-t="btn.save"></span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ USER DRAWER ============ -->
+<div class="overlay drawer-overlay" id="drawerOverlay">
+  <aside class="drawer" role="dialog" aria-modal="true" id="drawer"></aside>
+</div>
+
+<!-- ============ CONFIRM ============ -->
+<div class="overlay" id="confirmOverlay" role="alertdialog" aria-modal="true">
+  <div class="modal sm">
+    <div class="modal-body">
+      <div class="row" style="gap:12px">
+        <div class="logo" id="confirmIcon" style="width:40px;height:40px;font-size:18px">!</div>
+        <h3 id="confirmTitle" style="margin:0;font-size:16px"></h3>
+      </div>
+      <div id="confirmText" class="muted"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-act="confirm-no" data-t="btn.cancel"></button>
+      <div class="spacer"></div>
+      <button class="btn btn-primary" id="confirmYes" data-act="confirm-yes"></button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   Constants & helpers
+   ===================================================================== */
+const DAY = 86400000;
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const RE = {
+  username: /^[A-Za-z0-9_.-]{1,64}$/,
+  hex32: /^[0-9a-f]{32}$/,
+  handle: /^[A-Za-z][A-Za-z0-9_]{4,31}$/,
+  host: /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i,
+  ip: /^(\d{1,3}\.){3}\d{1,3}$/
+};
+
+const randomHex = (bytes = 16) => {
+  const b = new Uint8Array(bytes);
+  crypto.getRandomValues(b);
+  return [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+};
+const AVATAR_COLORS = ['#0f9d8a', '#d6a338', '#5b7cfa', '#de4459', '#8b5cf6', '#16a573', '#f97316', '#06b6d4'];
+const colorOf = id => AVATAR_COLORS[Math.abs(Number(id) || 0) % AVATAR_COLORS.length];
+const initials = n => n.split(/[.\s_-]+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase() || '?';
+
+/* =====================================================================
+   i18n
+   ===================================================================== */
+const DICT = {
+  fa: {
+    'brand.sub': 'پنل مدیریت پروکسی',
+    'nav.main': 'مدیریت', 'nav.system': 'سیستم',
+    'nav.dashboard': 'داشبورد', 'nav.users': 'کاربران', 'nav.sponsors': 'کانال‌های اسپانسری',
+    'nav.traffic': 'ترافیک', 'nav.servers': 'ربات تلگرام', 'nav.logs': 'گزارش ممیزی', 'nav.settings': 'تنظیمات',
+    'pw.label': 'قدرت گرفته از', 'foot.uptime': 'آپ‌تایم:', 'foot.version': 'نسخه',
+    'search.ph': 'جستجو…', 'theme.toggle': 'تغییر تم',
+    'page.dashboard.sub': 'خلاصه‌ی وضعیت امروز',
+    'page.users.sub': 'مدیریت پروکسی‌ها، سهمیه‌ها و کانال‌های اسپانسری',
+    'page.sponsors.sub': 'کانال‌های اسپانسری و تگ‌های @MTProxybot',
+    'page.traffic.sub': 'تحلیل ترافیک و پرمصرف‌ترین کاربران',
+    'page.servers.sub': 'پیکربندی و مدیریت اتصال ربات تلگرام',
+    'page.logs.sub': 'تاریخچه‌ی تمام تغییرات پنل',
+    'page.settings.sub': 'تنظیمات عمومی، پروکسی، اسپانسر و امنیت',
+    'btn.new': 'کاربر جدید', 'btn.logout': 'خروج از حساب', 'btn.export': 'خروجی CSV', 'toast.exported': 'فایل CSV ساخته شد.', 'menu.open': 'باز کردن منو', 'menu.close': 'بستن منو', 'btn.newSponsor': 'کانال جدید', 'btn.edit': 'ویرایش', 'btn.delete': 'حذف',
+    'btn.save': 'ذخیره', 'btn.cancel': 'انصراف', 'btn.copy': 'کپی',
+    'btn.regen': 'ساخت رمز', 'btn.discard': 'لغو تغییرات', 'btn.rotate': 'تغییر رمز', 'btn.reset': 'بازنشانی حجم',
+    'btn.enable': 'فعال‌سازی', 'btn.disable': 'غیرفعال‌سازی', 'btn.view': 'جزئیات', 'btn.setDefault': 'پیش‌فرض کنید',
+    'btn.yes': 'تأیید', 'btn.clearSel': 'لغو انتخاب',
+    'btn.reveal': 'نمایش', 'btn.hide': 'پنهان',
+    'st.active': 'فعال', 'st.expiring': 'در حال انقضا', 'st.expired': 'منقضی', 'st.over': 'پرمصرف', 'st.disabled': 'غیرفعال',
+    'st.nosponsor': 'پیش‌فرض',
+    'f.all': 'همه', 'f.active': 'فعال', 'f.expiring': 'انقضا / منقضی', 'f.over': 'پرمصرف', 'f.disabled': 'غیرفعال',
+    'th.user': 'کاربر', 'th.usage': 'مصرف حجم', 'th.expires': 'انقضا', 'th.devices': 'دستگاه',
+    'th.sponsor': 'کانال اسپانسری', 'th.status': 'وضعیت', 'th.enabled': 'فعال', 'th.actions': 'عملیات',
+    'th.name': 'نام', 'th.handle': 'شناسه', 'th.tag': 'تگ', 'th.users': 'کاربران', 'th.default': 'پیش‌فرض',
+    'th.time': 'زمان', 'th.action': 'عملیات', 'th.target': 'هدف', 'th.rank': '#',
+    'k.active': 'کاربران فعال', 'k.activeSub': 'از {total} کاربر', 'k.sponsor': 'پوشش اسپانسری',
+    'k.sponsorSub': 'کاربران دارای کانال', 'k.expiring': 'نزدیک انقضا', 'k.expiringSub': 'کمتر از ۷ روز',
+    'k.traffic': 'ترافیک امروز', 'k.trafficSub': 'ورودی + خروجی', 'k.over': 'پرمصرف', 'k.overSub': 'حجم تمام‌شده',
+    'chart.title': 'ترافیک', 'chart.sub': 'گیگابایت در بازهٔ انتخابی', 'chart.in': 'ورودی', 'chart.out': 'خروجی',
+    'range.7': '۷ روز', 'range.30': '۳۰ روز',
+    'donut.title': 'وضعیت کاربران', 'donut.sub': 'توزیع بر اساس وضعیت',
+    'activity.title': 'فعالیت اخیر', 'activity.sub': 'آخرین تغییرات ثبت‌شده',
+    'health.title': 'سلامت سیستم', 'health.sub': 'بررسی سرویس‌ها',
+    'health.api': 'API کنترل', 'health.pool': 'استخر ارتباط ME', 'health.tls': 'گواهی TLS فرانتینگ',
+    'health.ok': 'سالم', 'health.warn': 'نیاز به بررسی', 'health.bad': 'خطا',
+    'users.empty': 'کاربری با این فیلتر پیدا نشد.',
+    'bulk.selected': '{n} مورد انتخاب شده', 'bulk.assign': 'تخصیص اسپانسر', 'bulk.apply': 'اعمال',
+    'bulk.default': 'پیش‌فرض', 'bulk.none': 'بدون اسپانسر',
+    'sp.explain': 'تگ هر کانال را از @MTProxybot دریافت کنید. انتساب کانال و انتخاب پیش‌فرض در پنل ذخیره می‌شود. موتور مستقیم تبلیغ اسپانسری تلگرام را نمایش نمی‌دهد.',
+    'sp.defaultBadge': 'پیش‌فرض', 'sp.empty': 'هنوز کانالی ثبت نشده است.',
+    'sp.cannotDeleteDefault': 'ابتدا کانال پیش‌فرض دیگری انتخاب کنید.',
+    'sp.confirmDelete': 'کانال «{name}» حذف شود؟ {n} کاربر متصل به آن، به کانال پیش‌فرض برمی‌گردند.',
+    'tr.chart': 'ترافیک کل', 'tr.chartSub': 'ورودی و خروجی روزانه',
+    'tr.top': 'پرمصرف‌ترین کاربران', 'tr.topSub': 'مرتب‌شده بر اساس حجم مصرف‌شده',
+    'tr.total': 'کل مصرف', 'tr.avg': 'میانگین روزانه', 'tr.peak': 'اوج روزانه',
+    'sv.load': 'بار', 'sv.conns': 'اتصال فعال', 'sv.version': 'نسخه', 'sv.uptime': 'آپ‌تایم', 'sv.me': 'استخر ME',
+    'sv.online': 'آنلاین', 'sv.degraded': 'کند', 'sv.offline': 'آفلاین',
+    'lg.clear': 'پاک‌سازی', 'lg.empty': 'گزارشی وجود ندارد.', 'lg.all': 'همه', 'lg.users': 'کاربران', 'lg.sponsors': 'اسپانسر', 'lg.settings': 'تنظیمات',
+    'set.general': 'عمومی', 'set.proxy': 'پروکسی و اتصال', 'set.sponsor': 'کانال پیش‌فرض', 'set.security': 'امنیت و نگهداری',
+    'set.panelName': 'نام پنل', 'set.lang': 'زبان', 'set.theme': 'تم', 'set.theme.light': 'روشن', 'set.theme.dark': 'تیره',
+    'set.session': 'مدت نشست (دقیقه)', 'set.session.hint': 'بین ۵ تا ۱۴۴۰',
+    'set.direct': 'نشانی و پورت از تنظیمات نصب خوانده می‌شوند. پیوندها از MTProto با کلید dd استفاده می‌کنند.',
+    'set.publicHost': 'آدرس عمومی سرور', 'set.publicPort': 'پورت عمومی',
+    'set.defaultSponsor': 'کانال پیش‌فرض', 'set.defaultSponsor.hint': 'کاربرانی که کانال اختصاصی ندارند از این کانال استفاده می‌کنند.',
+    'set.none': 'بدون کانال پیش‌فرض',
+    'set.retention': 'نگهداری گزارش‌ها (روز)',
+    'set.unsaved': 'تغییرات ذخیره‌نشده دارید.',
+    'm.new': 'ساخت پروکسی جدید', 'm.edit': 'ویرایش پروکسی',
+    'm.sec.id': 'هویت', 'm.sec.limits': 'حجم، زمان و محدودیت‌ها', 'm.sec.sponsor': 'کانال اسپانسری',
+    'm.name': 'نام کاربری', 'm.name.hint': 'حروف انگلیسی، عدد، نقطه، خط تیره و زیرخط؛ حداکثر ۶۴ کاراکتر.',
+    'm.secret': 'رمز پروکسی (۳۲ کاراکتر هگز)', 'm.secret.hint': 'به‌صورت خودکار ساخته می‌شود.',
+    'm.note': 'یادداشت', 'm.quota': 'حجم مجاز (GB)', 'm.unlimited': 'نامحدود', 'm.period': 'دوره‌ی بازنشانی حجم',
+    'm.expiry': 'تاریخ انقضا', 'm.daysMode': 'مدت به روز', 'm.daysUnit': 'روز', 'm.daysHint': 'مدت اعتبار از زمان ذخیره محاسبه می‌شود.', 'err.expiryDays': 'تعداد روز باید عدد صحیح بین ۱ تا ۳۶۵۰۰ باشد.', 'm.maxIps': 'حداکثر IP همزمان', 'm.maxTcp': 'حداکثر اتصال TCP',
+    'm.speedUp': 'سرعت آپلود (Mbps)', 'm.speedDown': 'سرعت دانلود (Mbps)', 'm.speed.hint': 'صفر یعنی بدون محدودیت',
+    'm.zeroUnlimited': 'صفر یعنی نامحدود', 'm.sponsor': 'کانال اسپانسری', 'm.sponsor.hint': 'گزینه‌ی «پیش‌فرض» از کانال پیش‌فرض تنظیمات استفاده می‌کند.',
+    'p.none': 'بدون بازنشانی', 'p.daily': 'روزانه', 'p.weekly': 'هفتگی', 'p.monthly': 'ماهانه',
+    'sf.new': 'کانال اسپانسری جدید', 'sf.edit': 'ویرایش کانال اسپانسری',
+    'sf.name': 'نام کانال', 'sf.handle': 'شناسه‌ی کانال', 'sf.handle.hint': 'مثلاً @telyx_news',
+    'sf.tag': 'تگ اسپانسری (۳۲ کاراکتر هگز)', 'sf.tag.hint': 'تگ را از @MTProxybot دریافت کنید.', 'sf.note': 'یادداشت',
+    'dr.link': 'لینک اتصال تلگرام', 'dr.connected': 'متصل', 'dr.usage': 'مصرف', 'dr.ips': 'IPهای متصل', 'dr.noIps': 'اتصال فعالی وجود ندارد.',
+    'dr.created': 'ساخته شده', 'dr.lastSeen': 'آخرین اتصال', 'dr.period': 'بازنشانی', 'dr.sponsor': 'کانال اسپانسری',
+    'dr.default': 'پیش‌فرض ({name})', 'dr.unlimited': 'نامحدود', 'dr.never': 'هرگز', 'dr.speed': 'سرعت آپلود / دانلود',
+    'confirm.deleteUser.t': 'حذف پروکسی', 'confirm.deleteUser.x': 'کاربر «{name}» و تمام اطلاعاتش حذف شود؟ این عمل قابل بازگشت نیست.',
+    'confirm.rotate.t': 'تغییر رمز', 'confirm.rotate.x': 'رمز جدید ساخته شود؟ لینک فعلی «{name}» دیگر کار نمی‌کند.',
+    'confirm.reset.t': 'بازنشانی حجم', 'confirm.reset.x': 'حجم مصرف‌شده‌ی «{name}» صفر شود؟',
+    'confirm.bulkDisable.t': 'غیرفعال‌سازی گروهی', 'confirm.bulkDisable.x': '{n} کاربر غیرفعال شوند؟',
+    'confirm.delSponsor.t': 'حذف کانال اسپانسری',
+    'confirm.discard.t': 'لغو تغییرات', 'confirm.discard.x': 'تغییرات ذخیره‌نشده از بین بروند؟',
+    'confirm.clearLogs.x': 'تمام گزارش‌های ممیزی پاک شوند؟',
+    'toast.saved': 'تغییرات ذخیره شد.', 'toast.created': 'پروکسی «{name}» ساخته شد.', 'toast.updated': 'پروکسی به‌روزرسانی شد.',
+    'toast.deleted': 'پروکسی حذف شد.', 'toast.enabled': 'کاربر فعال شد.', 'toast.disabled': 'کاربر غیرفعال شد.',
+    'toast.rotated': 'رمز جدید ساخته شد.', 'toast.reset': 'حجم بازنشانی شد.', 'toast.copied': 'در کلیپ‌بورد کپی شد.',
+    'toast.copyFail': 'کپی ممکن نشد.', 'toast.bulk': 'عملیات گروهی انجام شد.', 'toast.sponsorSaved': 'کانال ذخیره شد.',
+    'toast.sponsorDeleted': 'کانال حذف شد.', 'toast.defaultSet': 'کانال پیش‌فرض تغییر کرد.', 'toast.logsCleared': 'گزارش‌ها پاک شدند.',
+    'toast.invalid': 'لطفاً خطاهای فرم را برطرف کنید.', 'toast.noneSelected': 'موردی انتخاب نشده است.',
+    'err.required': 'این فیلد الزامی است.', 'err.username': 'فقط حروف انگلیسی، عدد و . _ - مجاز است.',
+    'err.dupName': 'این نام کاربری قبلاً ثبت شده است.', 'err.secret': 'رمز باید دقیقاً ۳۲ کاراکتر هگز باشد (0-9 و a-f).',
+    'err.dupSecret': 'این رمز متعلق به کاربر دیگری است.', 'err.tag': 'تگ باید دقیقاً ۳۲ کاراکتر هگز باشد.',
+    'err.dupTag': 'این تگ قبلاً برای کانال دیگری ثبت شده است.',
+    'err.quota': 'حجم باید عددی مثبت باشد یا گزینه‌ی نامحدود فعال شود.', 'err.period': 'برای دوره‌ی بازنشانی باید حجم مشخص باشد.',
+    'err.expiry': 'تاریخ انقضا معتبر نیست.', 'err.num': 'عدد نامعتبر است.', 'err.handle': 'شناسه‌ی کانال معتبر نیست (۵ تا ۳۲ کاراکتر).',
+    'err.port': 'پورت باید بین ۱ تا ۶۵۵۳۵ باشد.', 'err.host': 'آدرس یا دامنه معتبر نیست.', 'err.session': 'عدد باید بین ۵ تا ۱۴۴۰ باشد.',
+    'err.retention': 'عدد باید بین ۷ تا ۳۶۵ باشد.', 'err.len': 'حداکثر {n} کاراکتر.',
+    'ev.create': 'ساخت', 'ev.update': 'ویرایش', 'ev.delete': 'حذف', 'ev.enable': 'فعال‌سازی', 'ev.disable': 'غیرفعال‌سازی',
+    'ev.rotate': 'تغییر رمز', 'ev.reset': 'بازنشانی حجم', 'ev.sponsor': 'تغییر کانال اسپانسری', 'ev.settings': 'ذخیره‌ی تنظیمات',
+    'ev.bulk': 'عملیات گروهی', 'ev.login': 'ورود ادمین', 'ev.sponsorDefault': 'تغییر کانال پیش‌فرض',
+    'ago.now': 'هم‌اکنون', 'ago.min': '{n} دقیقه پیش', 'ago.hour': '{n} ساعت پیش', 'ago.day': '{n} روز پیش',
+    'days.left': 'روز مانده', 'days.expired': 'منقضی شده', 'days.never': 'بدون انقضا',
+    'gb': 'GB', 'tb': 'TB'
+  },
+  en: {
+    'brand.sub': 'Proxy Management Panel',
+    'nav.main': 'Management', 'nav.system': 'System',
+    'nav.dashboard': 'Dashboard', 'nav.users': 'Users', 'nav.sponsors': 'Sponsored Channels',
+    'nav.traffic': 'Traffic', 'nav.servers': 'Telegram Bot', 'nav.logs': 'Audit Log', 'nav.settings': 'Settings',
+    'pw.label': 'Powered by', 'foot.uptime': 'Uptime:', 'foot.version': 'Version',
+    'search.ph': 'Search…', 'theme.toggle': 'Toggle theme',
+    'page.dashboard.sub': "Today's overview",
+    'page.users.sub': 'Manage proxies, quotas and sponsored channels',
+    'page.sponsors.sub': 'Sponsored channels and @MTProxybot tags',
+    'page.traffic.sub': 'Traffic analysis and top consumers',
+    'page.servers.sub': 'Configure and manage your Telegram bot',
+    'page.logs.sub': 'Full history of panel changes',
+    'page.settings.sub': 'General, proxy, sponsor and security settings',
+    'btn.new': 'New user', 'btn.logout': 'Sign out', 'btn.export': 'Export CSV', 'toast.exported': 'CSV file created.', 'menu.open': 'Open menu', 'menu.close': 'Close menu', 'btn.newSponsor': 'New channel', 'btn.edit': 'Edit', 'btn.delete': 'Delete',
+    'btn.save': 'Save', 'btn.cancel': 'Cancel', 'btn.copy': 'Copy',
+    'btn.regen': 'Generate', 'btn.discard': 'Discard', 'btn.rotate': 'Rotate secret', 'btn.reset': 'Reset quota',
+    'btn.enable': 'Enable', 'btn.disable': 'Disable', 'btn.view': 'Details', 'btn.setDefault': 'Set as default',
+    'btn.yes': 'Confirm', 'btn.clearSel': 'Clear selection',
+    'btn.reveal': 'Show', 'btn.hide': 'Hide',
+    'st.active': 'Active', 'st.expiring': 'Expiring', 'st.expired': 'Expired', 'st.over': 'Over quota', 'st.disabled': 'Disabled',
+    'st.nosponsor': 'Default',
+    'f.all': 'All', 'f.active': 'Active', 'f.expiring': 'Expiring / expired', 'f.over': 'Over quota', 'f.disabled': 'Disabled',
+    'th.user': 'User', 'th.usage': 'Usage', 'th.expires': 'Expires', 'th.devices': 'Devices',
+    'th.sponsor': 'Sponsored channel', 'th.status': 'Status', 'th.enabled': 'Enabled', 'th.actions': 'Actions',
+    'th.name': 'Name', 'th.handle': 'Handle', 'th.tag': 'Tag', 'th.users': 'Users', 'th.default': 'Default',
+    'th.time': 'Time', 'th.action': 'Action', 'th.target': 'Target', 'th.rank': '#',
+    'k.active': 'Active users', 'k.activeSub': 'of {total} users', 'k.sponsor': 'Sponsor coverage',
+    'k.sponsorSub': 'Users with a channel', 'k.expiring': 'Expiring soon', 'k.expiringSub': 'Under 7 days',
+    'k.traffic': 'Traffic today', 'k.trafficSub': 'Ingress + egress', 'k.over': 'Over quota', 'k.overSub': 'Quota exhausted',
+    'chart.title': 'Traffic', 'chart.sub': 'GB over the selected range', 'chart.in': 'Ingress', 'chart.out': 'Egress',
+    'range.7': '7 days', 'range.30': '30 days',
+    'donut.title': 'User status', 'donut.sub': 'Distribution by status',
+    'activity.title': 'Recent activity', 'activity.sub': 'Latest recorded changes',
+    'health.title': 'System health', 'health.sub': 'Service checks',
+    'health.api': 'Control API', 'health.pool': 'ME connection pool', 'health.tls': 'TLS fronting certificate',
+    'health.ok': 'Healthy', 'health.warn': 'Needs attention', 'health.bad': 'Error',
+    'users.empty': 'No users match this filter.',
+    'bulk.selected': '{n} selected', 'bulk.assign': 'Assign sponsor', 'bulk.apply': 'Apply',
+    'bulk.default': 'Default', 'bulk.none': 'No sponsor',
+    'sp.explain': 'Get each channel tag from @MTProxybot. Channel assignments and the default are stored in the panel. The direct engine does not display sponsored ads in Telegram.',
+    'sp.defaultBadge': 'Default', 'sp.empty': 'No channels yet.',
+    'sp.cannotDeleteDefault': 'Choose another default channel first.',
+    'sp.confirmDelete': 'Delete channel "{name}"? {n} connected users will fall back to the default channel.',
+    'tr.chart': 'Total traffic', 'tr.chartSub': 'Daily ingress and egress',
+    'tr.top': 'Top consumers', 'tr.topSub': 'Sorted by used quota',
+    'tr.total': 'Total usage', 'tr.avg': 'Daily average', 'tr.peak': 'Daily peak',
+    'sv.load': 'Load', 'sv.conns': 'Active connections', 'sv.version': 'Version', 'sv.uptime': 'Uptime', 'sv.me': 'ME pool',
+    'sv.online': 'Online', 'sv.degraded': 'Degraded', 'sv.offline': 'Offline',
+    'lg.clear': 'Clear', 'lg.empty': 'No log entries.', 'lg.all': 'All', 'lg.users': 'Users', 'lg.sponsors': 'Sponsors', 'lg.settings': 'Settings',
+    'set.general': 'General', 'set.proxy': 'Proxy & connection', 'set.sponsor': 'Default channel', 'set.security': 'Security & retention',
+    'set.panelName': 'Panel name', 'set.lang': 'Language', 'set.theme': 'Theme', 'set.theme.light': 'Light', 'set.theme.dark': 'Dark',
+    'set.session': 'Session timeout (minutes)', 'set.session.hint': 'Between 5 and 1440',
+    'set.direct': 'The address and port come from installation settings. Links use MTProto with a dd secret.',
+    'set.publicHost': 'Public server address', 'set.publicPort': 'Public port',
+    'set.defaultSponsor': 'Default channel', 'set.defaultSponsor.hint': 'Users without a dedicated channel use this one.',
+    'set.none': 'No default channel',
+    'set.retention': 'Log retention (days)',
+    'set.unsaved': 'You have unsaved changes.',
+    'm.new': 'Create new proxy', 'm.edit': 'Edit proxy',
+    'm.sec.id': 'Identity', 'm.sec.limits': 'Quota, validity & limits', 'm.sec.sponsor': 'Sponsored channel',
+    'm.name': 'Username', 'm.name.hint': 'Letters, digits, dot, dash and underscore; up to 64 characters.',
+    'm.secret': 'Proxy secret (32 hex chars)', 'm.secret.hint': 'Generated automatically.',
+    'm.note': 'Note', 'm.quota': 'Quota (GB)', 'm.unlimited': 'Unlimited', 'm.period': 'Quota reset period',
+    'm.expiry': 'Expiry date', 'm.daysMode': 'Duration in days', 'm.daysUnit': 'days', 'm.daysHint': 'Validity starts at the time of saving.', 'err.expiryDays': 'Enter a whole number between 1 and 36500.', 'm.maxIps': 'Max concurrent IPs', 'm.maxTcp': 'Max TCP connections',
+    'm.speedUp': 'Upload speed (Mbps)', 'm.speedDown': 'Download speed (Mbps)', 'm.speed.hint': 'Zero means unlimited',
+    'm.zeroUnlimited': 'Zero means unlimited', 'm.sponsor': 'Sponsored channel', 'm.sponsor.hint': '"Default" uses the default channel from settings.',
+    'p.none': 'No reset', 'p.daily': 'Daily', 'p.weekly': 'Weekly', 'p.monthly': 'Monthly',
+    'sf.new': 'New sponsored channel', 'sf.edit': 'Edit sponsored channel',
+    'sf.name': 'Channel name', 'sf.handle': 'Channel handle', 'sf.handle.hint': 'e.g. @telyx_news',
+    'sf.tag': 'Sponsor tag (32 hex chars)', 'sf.tag.hint': 'Obtain the tag from @MTProxybot.', 'sf.note': 'Note',
+    'dr.link': 'Telegram connection link', 'dr.connected': 'Connected', 'dr.usage': 'Usage', 'dr.ips': 'Connected IPs', 'dr.noIps': 'No active connections.',
+    'dr.created': 'Created', 'dr.lastSeen': 'Last seen', 'dr.period': 'Reset', 'dr.sponsor': 'Sponsor',
+    'dr.default': 'Default ({name})', 'dr.unlimited': 'Unlimited', 'dr.never': 'Never', 'dr.speed': 'Upload / download',
+    'confirm.deleteUser.t': 'Delete proxy', 'confirm.deleteUser.x': 'Delete user "{name}" and all of its data? This cannot be undone.',
+    'confirm.rotate.t': 'Rotate secret', 'confirm.rotate.x': 'Generate a new secret? The current link for "{name}" will stop working.',
+    'confirm.reset.t': 'Reset quota', 'confirm.reset.x': 'Reset used quota of "{name}" to zero?',
+    'confirm.bulkDisable.t': 'Bulk disable', 'confirm.bulkDisable.x': 'Disable {n} users?',
+    'confirm.delSponsor.t': 'Delete sponsored channel',
+    'confirm.discard.t': 'Discard changes', 'confirm.discard.x': 'Discard unsaved changes?',
+    'confirm.clearLogs.x': 'Clear all audit log entries?',
+    'toast.saved': 'Changes saved.', 'toast.created': 'Proxy "{name}" created.', 'toast.updated': 'Proxy updated.',
+    'toast.deleted': 'Proxy deleted.', 'toast.enabled': 'User enabled.', 'toast.disabled': 'User disabled.',
+    'toast.rotated': 'New secret generated.', 'toast.reset': 'Quota reset.', 'toast.copied': 'Copied to clipboard.',
+    'toast.copyFail': 'Copy failed.', 'toast.bulk': 'Bulk action applied.', 'toast.sponsorSaved': 'Channel saved.',
+    'toast.sponsorDeleted': 'Channel deleted.', 'toast.defaultSet': 'Default channel updated.', 'toast.logsCleared': 'Log cleared.',
+    'toast.invalid': 'Please fix the highlighted fields.', 'toast.noneSelected': 'Nothing is selected.',
+    'err.required': 'This field is required.', 'err.username': 'Only letters, digits and . _ - are allowed.',
+    'err.dupName': 'This username already exists.', 'err.secret': 'Secret must be exactly 32 hex characters (0-9, a-f).',
+    'err.dupSecret': 'This secret belongs to another user.', 'err.tag': 'Tag must be exactly 32 hex characters.',
+    'err.dupTag': 'This tag is already used by another channel.',
+    'err.quota': 'Quota must be a positive number, or set to unlimited.', 'err.period': 'A reset period needs a quota.',
+    'err.expiry': 'Expiry date is not valid.', 'err.num': 'Invalid number.', 'err.handle': 'Invalid handle (5 to 32 characters).',
+    'err.port': 'Port must be between 1 and 65535.', 'err.host': 'Invalid address or domain.', 'err.session': 'Must be between 5 and 1440.',
+    'err.retention': 'Must be between 7 and 365.', 'err.len': 'Maximum {n} characters.',
+    'ev.create': 'Created', 'ev.update': 'Updated', 'ev.delete': 'Deleted', 'ev.enable': 'Enabled', 'ev.disable': 'Disabled',
+    'ev.rotate': 'Secret rotated', 'ev.reset': 'Quota reset', 'ev.sponsor': 'Sponsor changed', 'ev.settings': 'Settings saved',
+    'ev.bulk': 'Bulk action', 'ev.login': 'Admin signed in', 'ev.sponsorDefault': 'Default channel changed',
+    'ago.now': 'just now', 'ago.min': '{n} min ago', 'ago.hour': '{n} h ago', 'ago.day': '{n} d ago',
+    'days.left': 'days left', 'days.expired': 'expired', 'days.never': 'No expiry',
+    'gb': 'GB', 'tb': 'TB'
+  }
+};
+
+Object.assign(DICT.fa, {'clients.total':'کل کاربران','clients.selectAll':'انتخاب همه نتایج','clients.results':'{n} کاربر','clients.range':'{from} تا {to} از {n} کاربر','clients.sortExpiry':'نزدیک‌ترین انقضا','clients.sortNewest':'جدیدترین ابتدا','clients.sortOldest':'قدیمی‌ترین ابتدا','clients.sortName':'نام کاربری','clients.sortUsage':'بیشترین مصرف','clients.sortDevices':'بیشترین اتصال','clients.sortStatus':'وضعیت','clients.qr':'لینک اتصال و QR','clients.more':'عملیات بیشتر','clients.prev':'صفحه قبل','clients.next':'صفحه بعد','clients.ended':'منقضی','clients.near':'نزدیک انقضا','clients.devices':'اتصال IP','clients.sort':'مرتب‌سازی'});
+Object.assign(DICT.en, {'clients.total':'Total users','clients.selectAll':'Select all results','clients.results':'{n} users','clients.range':'{from}–{to} of {n} users','clients.sortExpiry':'Expiry first','clients.sortNewest':'Newest first','clients.sortOldest':'Oldest first','clients.sortName':'Username','clients.sortUsage':'Highest usage','clients.sortDevices':'Most connections','clients.sortStatus':'Status','clients.qr':'Connection link & QR','clients.more':'More actions','clients.prev':'Previous page','clients.next':'Next page','clients.ended':'Expired','clients.near':'Expiring soon','clients.devices':'IP connections','clients.sort':'Sort'});
+const t = (k, vars) => {
+  let s = DICT[state.lang][k] ?? DICT.en[k] ?? k;
+  if (vars) for (const [a, b] of Object.entries(vars)) s = s.split(`{${a}}`).join(b);
+  return s;
+};
+const L = () => (state.lang === 'fa' ? 'fa-IR' : 'en-US');
+const N = (n, d = 0) => Number(n || 0).toLocaleString(L(), { minimumFractionDigits: 0, maximumFractionDigits: d });
+const DATE = ts => new Date(ts).toLocaleDateString(state.lang === 'fa' ? 'fa-IR-u-ca-persian' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+const DATETIME = ts => new Date(ts).toLocaleString(L(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+const isoDate = ts => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const endOfDay = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d, 23, 59, 59).getTime(); };
+const ago = ts => {
+  const m = Math.max(0, Math.round((Date.now() - ts) / 60000));
+  if (m < 1) return t('ago.now');
+  if (m < 60) return t('ago.min', { n: N(m) });
+  if (m < 1440) return t('ago.hour', { n: N(Math.round(m / 60)) });
+  return t('ago.day', { n: N(Math.round(m / 1440)) });
+};
+const maskTag = tag => (tag ? `${tag.slice(0, 4)}${'•'.repeat(24)}${tag.slice(-4)}` : '—');
+
+/* =====================================================================
+   State
+   ===================================================================== */
+const state = {
+  lang: 'fa',
+  theme: 'light',
+  page: 'dashboard',
+  filter: 'all',
+  usersPage: 1,
+  query: '',
+  sort: { key: 'expires', dir: 1 },
+  selected: new Set(),
+  range: 7,
+  logFilter: 'all',
+  users: [],
+  sponsors: [],
+  logs: [],
+  traffic: [],
+  engine: null,
+  engineObserved: 0,
+  settings: { panelName: 'TELYX Panel', lang: 'fa', theme: 'light', defaultSponsor: null },
+  draft: null,
+  editingUser: null,
+  editingSponsor: null,
+  drawerUser: null,
+  confirmCb: null
+};
+state.draft = { ...state.settings };
+
+/* =====================================================================
+   Domain logic
+   ===================================================================== */
+const sponsorById = id => state.sponsors.find(s => s.id === id) || null;
+const defaultSponsor = () => sponsorById(state.settings.defaultSponsor);
+const effectiveSponsor = u => (u.sponsor ? sponsorById(u.sponsor) : defaultSponsor());
+const daysLeft = u => (u.expiresAt == null ? Infinity : Math.ceil((u.expiresAt - Date.now()) / DAY));
+const userById = id => state.users.find(u => u.id === id) || null;
+
+function statusOf(u) {
+  if (!u.enabled) return 'disabled';
+  if (u.expiresAt != null && u.expiresAt < Date.now()) return 'expired';
+  if (u.quota != null && u.used >= u.quota) return 'over';
+  if (u.expiresAt != null && daysLeft(u) <= 7) return 'expiring';
+  return 'active';
+}
+const usagePct = u => (u.quota == null || u.quota <= 0 ? 0 : Math.min(100, (u.used / u.quota) * 100));
+const barClass = u => { const p = usagePct(u); return p >= 100 ? 'danger' : p >= 80 ? 'warn' : ''; };
+
+function proxyLink(u) {
+  return typeof u.link === 'string' && u.link.startsWith('tg://proxy?') ? u.link : '';
+}
+
+const label = (fa, en) => state.lang === 'fa' ? fa : en;
+let stateReady = false;
+let stateMessage = 'loading';
+let refreshing = false;
+let writing = false;
+
+async function apiRequest(path, method = 'GET', body) {
+  const headers = { Accept: 'application/json' };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const response = await fetch(path, {
+    method, headers, body: body === undefined ? undefined : JSON.stringify(body),
+    credentials: 'same-origin', cache: 'no-store', redirect: 'error',
+  });
+  const data = await response.json().catch(() => null);
+  if (response.status === 401) {
+    location.replace('/login.html?lang=' + state.lang);
+    throw new Error('unauthorized');
+  }
+  if (!response.ok || data?.ok === false) {
+    const error = new Error(typeof data?.error === 'string' ? data.error : 'request_failed');
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+
+function showStateNotice() {
+  const messages = {
+    loading: label('در حال دریافت داده‌ها…', 'Loading data…'),
+    failed: label('دریافت داده‌ها ناموفق بود. دوباره تلاش کنید.', 'Could not load data. Try again.'),
+    stale: label('آخرین داده‌های دریافت‌شده نمایش داده می‌شوند. دوباره تلاش کنید.', 'Showing the last received data. Try again.'),
+  };
+  $('#stateStatus').hidden = !stateMessage;
+  $('#stateStatusText').textContent = messages[stateMessage] || '';
+  $('#stateRetry').hidden = stateMessage === 'loading';
+  $('#stateRetry').textContent = label('تلاش دوباره', 'Retry');
+  const online = state.engine?.status === 'online';
+  $('#engineDot').hidden = !online || !!stateMessage;
+  $('#engineLabel').textContent = stateMessage || !state.engine ? '—' : t(online ? 'sv.online' : 'sv.offline');
+}
+
+async function refreshState({ discardDraft = false } = {}) {
+  if (refreshing) return;
+  refreshing = true;
+  try {
+    const data = await apiRequest('/api/state');
+    if (!data || !data.settings || !data.engine) throw new Error('invalid_state');
+    const preserveDraft = stateReady && !discardDraft && isDirty();
+    const revealed = new Set(state.sponsors.filter(s => s.revealed).map(s => s.id));
+    const drafts = preserveDraft ? Object.fromEntries(Object.entries(state.draft).filter(([key, value]) => value !== state.settings[key])) : {};
+    const sponsorId = value => value == null || value === '' ? null : String(value);
+    state.users = (data.users ?? []).filter(u => Number.isSafeInteger(u.id)).map(u => ({
+      ...u, ips: Array.isArray(u.ips) ? u.ips : [], sponsor: sponsorId(u.sponsor),
+      used: Number.isFinite(u.used) ? u.used : 0,
+    }));
+    state.sponsors = (data.sponsors ?? []).map(s => ({ ...s, id: String(s.id), revealed: revealed.has(String(s.id)) }));
+    state.logs = Array.isArray(data.logs) ? data.logs : [];
+    state.traffic = Array.isArray(data.traffic) ? data.traffic : [];
+    state.engine = data.engine;
+    state.engineObserved = Date.now();
+    state.settings = { ...data.settings, lang: state.lang, theme: state.theme,
+      defaultSponsor: sponsorId(data.settings.defaultSponsor), publicHost: data.engine.publicHost,
+      publicPort: data.engine.publicPort };
+    state.draft = { ...state.settings, ...drafts };
+    state.selected = new Set([...state.selected].filter(id => userById(id)));
+    stateReady = true;
+    stateMessage = '';
+    render();
+    tickUptime();
+  } catch (error) {
+    if (error.message !== 'unauthorized') stateMessage = stateReady ? 'stale' : 'failed';
+  } finally {
+    refreshing = false;
+    showStateNotice();
+  }
+}
+
+async function mutate(path, method, body, completed, options) {
+  if (!stateReady || writing || refreshing) {
+    toast(label('داده‌ها در حال به‌روزرسانی‌اند. دوباره تلاش کنید.', 'Data is updating. Try again.'), 'warn');
+    return;
+  }
+  writing = true;
+  try {
+    await apiRequest(path, method, body);
+    completed();
+    await refreshState(options);
+  } catch (error) {
+    if (error.message !== 'unauthorized') {
+      const message = error.status === 409
+        ? label('این تغییر با داده‌های موجود سازگار نیست.', 'This change conflicts with existing data.')
+        : label('ثبت تغییرات تأیید نشد. پیش از تلاش دوباره وضعیت را بررسی کنید.', 'The change could not be confirmed. Check the current data before retrying.');
+      toast(message, 'bad');
+    }
+  } finally { writing = false; }
+}
+
+/* =====================================================================
+   UI primitives
+   ===================================================================== */
+function toast(msg, kind = 'ok') {
+  const el = document.createElement('div');
+  el.className = `toast ${kind === 'ok' ? '' : kind}`;
+  el.innerHTML = `<span class="dot"></span><span>${esc(msg)}</span>`;
+  $('#toasts').appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 320); }, 2800);
+}
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      if (!ok) throw new Error('copy');
+    }
+    toast(t('toast.copied'));
+  } catch {
+    toast(t('toast.copyFail'), 'bad');
+  }
+}
+
+function confirmBox({ title, text, danger = false, yes }) {
+  $('#confirmTitle').textContent = title;
+  $('#confirmText').textContent = text;
+  const yesBtn = $('#confirmYes');
+  yesBtn.textContent = t('btn.yes');
+  yesBtn.className = `btn ${danger ? 'btn-danger' : 'btn-primary'}`;
+  $('#confirmIcon').style.background = danger ? 'var(--danger)' : '';
+  state.confirmCb = yes;
+  openOverlay('confirmOverlay');
+  setTimeout(() => yesBtn.focus(), 40);
+}
+
+function openOverlay(id) {
+  const el = document.getElementById(id);
+  el.classList.add('open');
+  el.setAttribute('aria-hidden', 'false');
+  const first = el.querySelector('input:not([type=checkbox]), select, textarea');
+  if (first) setTimeout(() => first.focus(), 60);
+}
+function closeOverlay(id) {
+  const el = document.getElementById(id);
+  el.classList.remove('open');
+  el.setAttribute('aria-hidden', 'true');
+}
+const openOverlays = () => $$('.overlay.open').map(o => o.id);
+
+function setFieldError(root, field, msg) {
+  const inp = root.querySelector(`[name="${field}"]`);
+  if (inp) inp.classList.toggle('invalid', !!msg);
+  const box = root.querySelector(`[data-err="${field}"]`);
+  if (box) box.textContent = msg || '';
+}
+function clearFieldErrors(root) {
+  $$('.invalid', root).forEach(x => x.classList.remove('invalid'));
+  $$('[data-err]', root).forEach(x => { x.textContent = ''; });
+}
+
+/* =====================================================================
+   Charts
+   ===================================================================== */
+function seriesFor(days) {
+  const byDay = new Map(state.traffic.map(item => [item.date, item]));
+  const labels = [], inn = [], out = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const date = new Date(Date.now() - i * DAY);
+    const item = byDay.get(date.toISOString().slice(0, 10));
+    labels.push(date.toLocaleDateString(L(), { timeZone: 'UTC', ...(days === 7
+      ? { weekday: 'short' } : { day: 'numeric', month: 'short' }) }));
+    inn.push(Number.isFinite(item?.up) ? item.up : 0);
+    out.push(Number.isFinite(item?.down) ? item.down : 0);
+  }
+  return { labels, inn, out };
+}
+
+function drawLine(svg, data) {
+  const W = 800, H = 240, P = 34;
+  const n = data.labels.length;
+  const max = Math.max(1, Math.max(...data.inn, ...data.out) * 1.15);
+  const x = i => P + (n === 1 ? 0 : i * ((W - P * 2) / (n - 1)));
+  const y = v => H - P - (v / max) * (H - P * 2);
+  const path = arr => arr.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const area = arr => `${path(arr)} L${x(n - 1).toFixed(1)},${H - P} L${x(0).toFixed(1)},${H - P} Z`;
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map(f => max * f);
+  const step = n > 12 ? Math.ceil(n / 8) : 1;
+  const uid = svg.id;
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="gOut-${uid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#14b8a6" stop-opacity=".32"/><stop offset="100%" stop-color="#14b8a6" stop-opacity="0"/></linearGradient>
+      <linearGradient id="gIn-${uid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#d6a338" stop-opacity=".22"/><stop offset="100%" stop-color="#d6a338" stop-opacity="0"/></linearGradient>
+    </defs>
+    ${ticks.map(v => `<line class="gl" x1="${P}" x2="${W - P}" y1="${y(v)}" y2="${y(v)}" stroke-dasharray="3 5"/>
+      <text x="${P - 8}" y="${y(v) + 4}" text-anchor="end">${N(v, 1)}</text>`).join('')}
+    <path d="${area(data.out)}" fill="url(#gOut-${uid})"/>
+    <path d="${area(data.inn)}" fill="url(#gIn-${uid})"/>
+    <path d="${path(data.out)}" fill="none" stroke="#14b8a6" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="${path(data.inn)}" fill="none" stroke="#d6a338" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    ${data.out.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="#14b8a6"><title>${esc(data.labels[i])}: ${N(v, 2)} ${t('gb')}</title></circle>`).join('')}
+    ${data.labels.map((l, i) => (i % step === 0 || i === n - 1) ? `<text x="${x(i)}" y="${H - 10}" text-anchor="middle">${esc(l)}</text>` : '').join('')}`;
+}
+
+function drawDonut(svg, parts) {
+  const total = parts.reduce((a, p) => a + p.v, 0);
+  const r = 15.9155;
+  let acc = 0;
+  svg.innerHTML = `<circle cx="21" cy="21" r="${r}" fill="none" stroke="var(--border)" stroke-width="5"/>` +
+    parts.filter(p => p.v > 0).map(p => {
+      const len = (p.v / (total || 1)) * 100;
+      const el = `<circle cx="21" cy="21" r="${r}" fill="none" stroke="${p.c}" stroke-width="5"
+        stroke-dasharray="${len} ${100 - len}" stroke-dashoffset="${25 - acc}" transform="rotate(-90 21 21)"/>`;
+      acc += len;
+      return el;
+    }).join('') +
+    `<text x="21" y="22.6" text-anchor="middle" font-size="7" font-weight="700" fill="var(--text)" font-family="Inter, sans-serif">${N(total)}</text>`;
+}
+
+/* =====================================================================
+   Chrome (language, direction, theme, nav, static labels)
+   ===================================================================== */
+function applyChrome() {
+  document.documentElement.lang = state.lang;
+  try { localStorage.setItem('telyx-language', state.lang); localStorage.setItem('telyx-theme', state.theme); } catch {}
+  try { const url=new URL(location.href); if(url.searchParams.get('lang')!==state.lang){url.searchParams.set('lang',state.lang);history.replaceState(null,'',url.href);} } catch {}
+
+  window.dispatchEvent(new CustomEvent('telyx-language',{detail:state.lang}));
+  // Layout direction is fixed (sidebar stays on the left); only the text changes.
+  document.documentElement.dir = 'ltr';
+  document.body.setAttribute('dir', 'ltr');
+  document.body.classList.toggle('dark', state.theme === 'dark');
+  $$('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+  $('#search').placeholder = t('search.ph');
+  $('.brand h1').textContent = state.settings.panelName || 'TELYX Panel';
+  $('#versionLabel').textContent = state.engine?.version || '—';
+  $('#themeBtn').title = t('theme.toggle');
+  $('#themeIcon').innerHTML = state.theme === 'dark' ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>' : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+  $('#themeBtn').setAttribute('aria-label', t('theme.toggle'));
+  $('#navUsers').textContent = N(state.users.length);
+  $('#navSponsors').textContent = N(state.sponsors.length);
+  $$('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.nav === state.page));
+  const titles = { dashboard: 'nav.dashboard', users: 'nav.users', sponsors: 'nav.sponsors', traffic: 'nav.traffic', servers: 'nav.servers', logs: 'nav.logs', settings: 'nav.settings' };
+  $('#pageTitle').textContent = t(titles[state.page]);
+  $('#pageSub').textContent = t(`page.${state.page}.sub`);
+  $$('.page').forEach(p => p.classList.toggle('on', p.id === `page-${state.page}`));
+  $$('[data-seg="range"] button').forEach(b => b.classList.toggle('on', +b.dataset.v === state.range));
+  showStateNotice();
+}
+
+/* =====================================================================
+   Renderers
+   ===================================================================== */
+function renderKpis() {
+  const total = state.users.length;
+  const statuses = state.users.map(statusOf);
+  const active = statuses.filter(s => s === 'active' || s === 'expiring' || s === 'over').length;
+  const covered = state.users.filter(effectiveSponsor).length;
+  const expiring = statuses.filter(s => s === 'expiring' || s === 'expired').length;
+  const over = statuses.filter(s => s === 'over').length;
+  const cov = total ? Math.round((covered / total) * 100) : 0;
+  const s7 = seriesFor(7);
+  const todayGB = s7.inn.at(-1) + s7.out.at(-1);
+
+  const card = (icon, lbl, val, sub, warn = false) => `
+    <div class="card kpi">
+      <div class="ic">${icon}</div>
+      <div class="lbl">${lbl}</div>
+      <div class="val num">${val}</div>
+      <div class="delta ${warn ? 'warn' : ''}">${sub}</div>
+    </div>`;
+  const I = {
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg>',
+    spon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.5 6.7 19.1l1-5.8-4.2-4.1 5.9-.9z"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg>'
+  };
+  $('#kpis').innerHTML =
+    card(I.users, t('k.active'), N(active), t('k.activeSub', { total: N(total) })) +
+    card(I.spon, t('k.sponsor'), `${N(cov)}%`, t('k.sponsorSub')) +
+    card(I.clock, t('k.expiring'), N(expiring), t('k.expiringSub'), expiring > 0) +
+    card(I.bolt, t('k.traffic'), `${N(todayGB, 2)} ${t('gb')}`, t('k.trafficSub'));
+  return { over };
+}
+
+function renderDashboard() {
+  renderKpis();
+  drawLine($('#chartDash'), seriesFor(state.range));
+
+  const counts = { active: 0, expiring: 0, over: 0, disabled: 0 };
+  state.users.forEach(u => {
+    const s = statusOf(u);
+    if (s === 'active') counts.active++;
+    else if (s === 'expiring' || s === 'expired') counts.expiring++;
+    else if (s === 'over') counts.over++;
+    else counts.disabled++;
+  });
+  const parts = [
+    { k: 'st.active', v: counts.active, c: '#16a573' },
+    { k: 'st.expiring', v: counts.expiring, c: '#dd8a1c' },
+    { k: 'st.over', v: counts.over, c: '#de4459' },
+    { k: 'st.disabled', v: counts.disabled, c: '#6a7389' }
+  ];
+  drawDonut($('#donut'), parts);
+  $('#donutLegend').innerHTML = parts.map(p =>
+    `<div><i style="background:${p.c}"></i><span>${t(p.k)}</span><span class="num" style="margin-inline-start:auto">${N(p.v)}</span></div>`).join('');
+
+  const feed = state.logs.slice(0, 6);
+  $('#feed').innerHTML = feed.length ? feed.map(l => `
+    <div class="feed-item">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg></div>
+      <div><div><b>${esc(t(l.action))}</b> · <span class="ltr">${esc(l.target)}</span></div><small>${ago(l.ts)}</small></div>
+    </div>`).join('') : `<div class="muted">${t('lg.empty')}</div>`;
+
+  const engine = state.engine;
+  const connected = engine?.status === 'online';
+  const statusText = !engine ? '—' : connected ? label('فعال', 'Online') : label('غیرفعال', 'Offline');
+  $('#health').innerHTML = `
+    <div class="health-row"><span>${label('موتور TELYX', 'TELYX engine')}</span><span class="${connected ? 'tag-ok' : 'tag-warn'}">${statusText}</span></div>
+    <div class="health-row"><span>${label('اتصال‌های فعال', 'Active connections')}</span><span>${Number.isFinite(engine?.connections) ? N(engine.connections) : '—'}</span></div>
+    <div class="health-row"><span>${label('نشانی عمومی', 'Public endpoint')}</span><bdi dir="ltr">${engine?.publicHost ? `${esc(engine.publicHost)}:${esc(engine.publicPort)}` : '—'}</bdi></div>`;
+}
+
+function userRowHtml(u) {
+  const st = statusOf(u);
+  const own = u.sponsor ? sponsorById(u.sponsor) : null;
+  const eff = effectiveSponsor(u);
+  const sel = state.selected.has(u.id);
+  const dl = daysLeft(u);
+  const left = u.expiresAt == null ? t('days.never') : dl < 0 ? t('days.expired') : `${N(dl)} ${t('days.left')}`;
+  const quotaTxt = u.quota == null ? `${N(u.used, 1)} / ∞ ${t('gb')}` : `${N(u.used, 1)} / ${N(u.quota, 1)} ${t('gb')}`;
+  const sponsorPill = eff
+    ? `<span class="pill sponsor">${esc(eff.name)}${own ? '' : ` · ${t('st.nosponsor')}`}</span>`
+    : `<span class="pill none">${t('bulk.none')}</span>`;
+  return `
+    <tr class="user-row ${sel ? 'is-sel' : ''}" data-row="${u.id}">
+      <td><input type="checkbox" class="checkbox" data-sel="${u.id}" ${sel ? 'checked' : ''} aria-label="select ${esc(u.name)}"/></td>
+      <td class="act-cell">
+        <div class="row-actions">
+          <button class="btn btn-sm btn-icon" data-act="view-user" data-id="${u.id}" title="${t('btn.view')}" aria-label="${t('btn.view')}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <button class="btn btn-sm btn-icon" data-act="edit-user" data-id="${u.id}" title="${t('btn.edit')}" aria-label="${t('btn.edit')}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+          </button>
+          <button class="btn btn-sm btn-icon btn-danger" data-act="delete-user" data-id="${u.id}" title="${t('btn.delete')}" aria-label="${t('btn.delete')}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+          </button>
+        </div>
+      </td>
+      <td>
+        <div class="user-cell">
+          <div class="avatar" style="background:${colorOf(u.id)}">${esc(initials(u.name))}</div>
+          <div style="min-width:0"><b>${esc(u.name)}</b></div>
+        </div>
+      </td>
+      <td class="quota-cell">
+        <div class="txt"><span class="num">${quotaTxt}</span><span class="num">${u.quota == null ? '—' : Math.round(usagePct(u)) + '%'}</span></div>
+        <div class="bar"><span class="${barClass(u)}" style="width:${usagePct(u)}%"></span></div>
+      </td>
+      <td><span class="num">${u.expiresAt == null ? '—' : DATE(u.expiresAt)}</span><div class="small muted">${left}</div></td>
+      <td><span class="num">${N(u.ips.length)} / ${u.maxIps ? N(u.maxIps) : '∞'}</span></td>
+      <td>${sponsorPill}</td>
+      <td><span class="pill ${st}">${t('st.' + st)}</span></td>
+      <td>
+        <label class="switch" title="${t('th.enabled')}">
+          <input type="checkbox" data-toggle="${u.id}" ${u.enabled ? 'checked' : ''} aria-label="enable ${esc(u.name)}"/>
+          <span class="track"></span>
+        </label>
+      </td>
+    </tr>`;
+}
+
+function filteredUsers() {
+  const q = state.query.trim().toLowerCase();
+  const list = state.users.filter(u => {
+    const st = statusOf(u);
+    const f = state.filter;
+    const okF = f === 'all' ||
+      (f === 'active' && st === 'active') ||
+      (f === 'expiring' && st === 'expiring') || (f === 'expired' && st === 'expired') ||
+      (f === 'over' && st === 'over') ||
+      (f === 'disabled' && st === 'disabled');
+    if (!okF) return false;
+    if (!q) return true;
+    const sp = effectiveSponsor(u);
+    return [u.name, u.customer, u.note, sp && sp.name, sp && sp.handle].some(v => String(v || '').toLowerCase().includes(q));
+  });
+  const { key, dir } = state.sort;
+  const val = u => ({
+    name: u.name,
+    created: u.createdAt || 0,
+    usage: usagePct(u),
+    expires: u.expiresAt ?? Infinity,
+    devices: u.ips.length,
+    status: statusOf(u)
+  })[key];
+  list.sort((a, b) => {
+    const va = val(a), vb = val(b);
+    return (va > vb ? 1 : va < vb ? -1 : 0) * dir;
+  });
+  return list;
+}
+
+function clientCardHtml(u) {
+  const st = statusOf(u), selected = state.selected.has(u.id), sp = effectiveSponsor(u), dl = daysLeft(u);
+  const left = u.expiresAt == null ? t('days.never') : dl < 0 ? t('days.expired') : `${N(dl)} ${t('days.left')}`;
+  const icon = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const action = (act,label,path,cls='') => `<button type="button" class="${cls}" data-act="${act}" data-id="${u.id}">${icon(path)}<span>${t(label)}</span></button>`;
+  return `<article class="client-card ${selected?'is-sel':''}">
+    <div class="client-card-top">
+      <input type="checkbox" class="checkbox" data-sel="${u.id}" ${selected?'checked':''} aria-label="${esc(u.name)}"/>
+      <div class="client-identity"><span class="status-dot ${st}"></span><b title="${esc(u.name)}">${esc(u.name)}</b></div>
+      <button type="button" class="btn btn-icon" data-act="view-user" data-id="${u.id}" aria-label="${t('btn.view')}" title="${t('btn.view')}">${icon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>')}</button>
+      <label class="switch" title="${t('th.enabled')}"><input type="checkbox" data-toggle="${u.id}" ${u.enabled?'checked':''} aria-label="${t('th.enabled')} ${esc(u.name)}"/><span class="track"></span></label>
+      <details class="client-menu"><summary class="btn btn-icon" aria-label="${t('clients.more')}" title="${t('clients.more')}">${icon('<circle cx="12" cy="5" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="12" cy="19" r=".8"/>')}</summary><div class="client-menu-list">
+        ${action('view-user','clients.qr','<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h4v4h-7z"/>')}
+        ${action('reset','btn.reset','<path d="M20 7h-5V2M20 7a9 9 0 1 0 1 8"/>')}
+        ${action('edit-user','btn.edit','<path d="M4 20l5-1 11-11-4-4L5 15zM12 20h8"/>')}
+        ${action('delete-user','btn.delete','<path d="M3 6h18M8 6V3h8v3M6 6l1 14h10l1-14"/>','danger')}
+      </div></details>
+    </div>
+    ${u.note?`<div class="client-note" dir="auto">${esc(u.note)}</div>`:''}
+    <div class="client-meta"><span class="pill ${st}">${t('st.'+st)}</span><span>${esc(left)}</span><span>·</span><span><b class="num">${N(u.ips.length)}</b> ${t('clients.devices')}</span>${sp?`<span class="client-sponsor" title="${esc(sp.name)}">· ${esc(sp.name)}</span>`:''}</div>
+    <div class="client-usage"><span class="num">${N(u.used,1)} GB</span><div class="bar" role="progressbar" aria-label="${t('th.usage')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(usagePct(u))}"><span class="${barClass(u)}" style="width:${usagePct(u)}%"></span></div><span class="num">${u.quota==null?'∞':N(u.quota,1)+' GB'}</span></div>
+  </article>`;
+}
+
+function renderUsers() {
+  const counts = { all: state.users.length, active: 0, expiring: 0, expired: 0, over: 0, disabled: 0 };
+  state.users.forEach(u => counts[statusOf(u)]++);
+  const fields = [['all','clients.total'],['active','st.active'],['expiring','clients.near'],['expired','clients.ended'],['over','st.over'],['disabled','st.disabled']];
+  $('#clientsOverview').innerHTML = fields.map(([f,k])=>`<button type="button" class="client-stat ${state.filter===f?'current':''}" data-act="filter" data-v="${f}" aria-pressed="${state.filter===f}"><span class="client-stat-label">${t(k)}</span><span class="client-stat-value"><i class="status-dot ${f}"></i><span class="num">${N(counts[f])}</span></span></button>`).join('');
+  $('#filters').innerHTML = fields.map(([f,k])=>`<button class="chip ${state.filter===f?'on':''}" data-act="filter" data-v="${f}">${t(f==='all'?'f.all':k)}<span class="n num">${N(counts[f])}</span></button>`).join('');
+  const list = filteredUsers();
+  const visibleIds = list.map(u=>u.id), selectedVisible = visibleIds.filter(id=>state.selected.has(id)).length;
+  const allChecked = visibleIds.length>0 && selectedVisible===visibleIds.length;
+  const pageSize=20, pages=Math.max(1,Math.ceil(list.length/pageSize));
+  state.usersPage=Math.max(1,Math.min(pages,state.usersPage||1));
+  const start=(state.usersPage-1)*pageSize, pageList=list.slice(start,start+pageSize);
+  $('#clientsCount').textContent=t('clients.results',{n:N(list.length)});
+  const selectAll=$('#mobileSelectAll'); selectAll.checked=allChecked; selectAll.indeterminate=!allChecked&&selectedVisible>0;
+  const sort=$('#clientSort');
+  sort.setAttribute('aria-label',t('clients.sort'));
+  const options=[['expires:1','clients.sortExpiry'],['created:-1','clients.sortNewest'],['created:1','clients.sortOldest'],['name:1','clients.sortName'],['usage:-1','clients.sortUsage'],['devices:-1','clients.sortDevices'],['status:1','clients.sortStatus']];
+  const current=`${state.sort.key}:${state.sort.dir}`;
+  if(!options.some(o=>o[0]===current)) options.push([current, 'clients.sort']);
+  sort.innerHTML=options.map(([v,k])=>`<option value="${v}">${t(k)}</option>`).join(''); sort.value=current;
+  $('#userCards').innerHTML=pageList.map(clientCardHtml).join(''); $('#userCards').hidden=!list.length;
+  const pageNumbers=Array.from(new Set([1,...Array.from({length:5},(_,i)=>state.usersPage+i-2).filter(i=>i>0&&i<=pages),pages])).sort((a,b)=>a-b);
+  const nav=(v,label,disabled=false,current=false)=>`<button type="button" class="btn ${current?'current':''}" data-act="client-page" data-v="${v}" ${disabled?'disabled':''} ${current?'aria-current="page"':''}>${label}</button>`;
+  $('#clientsPagination').innerHTML=`<span class="small muted">${t('clients.range',{from:N(list.length?start+1:0),to:N(Math.min(start+pageSize,list.length)),n:N(list.length)})}</span><div class="page-buttons">${nav(state.usersPage-1,'‹',state.usersPage===1)}${pageNumbers.map((v,i)=>(i&&v-pageNumbers[i-1]>1?' <span>…</span> ':'')+nav(v,N(v),false,v===state.usersPage)).join('')}${nav(state.usersPage+1,'›',state.usersPage===pages)}</div>`;
+
+  $('#bulkHost').innerHTML = state.selected.size ? `
+    <div class="bulkbar">
+      <strong class="num">${t('bulk.selected', { n: N(state.selected.size) })}</strong>
+      <button class="btn btn-sm" data-act="bulk-enable">${t('btn.enable')}</button>
+      <button class="btn btn-sm" data-act="bulk-disable">${t('btn.disable')}</button>
+      <button class="btn btn-sm" data-act="bulk-reset">${t('btn.reset')}</button>
+      <select class="select" id="bulkSponsor" aria-label="${t('bulk.assign')}">
+        <option value="__none">${t('bulk.assign')}…</option>
+        <option value="">${t('bulk.default')}</option>
+        ${state.sponsors.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}
+      </select>
+      <button class="btn btn-sm" data-act="bulk-apply-sponsor">${t('bulk.apply')}</button>
+      <div class="spacer"></div>
+      <button class="btn btn-sm" data-act="clear-sel">${t('btn.clearSel')}</button>
+    </div>` : '';
+
+  const hdr = (key, label) => {
+    const on = state.sort.key === key;
+    const arrow = on ? (state.sort.dir > 0 ? ' ▲' : ' ▼') : '';
+    return `<th class="sortable" data-act="sort" data-v="${key}">${label}${arrow}</th>`;
+  };
+  $('#usersTable').innerHTML = `
+    <thead><tr>
+      <th style="width:44px"><input type="checkbox" class="checkbox" id="selAll" ${allChecked ? 'checked' : ''} aria-label="select all"/></th>
+      <th class="act-cell">${t('th.actions')}</th>
+      ${hdr('name', t('th.user'))}${hdr('usage', t('th.usage'))}${hdr('expires', t('th.expires'))}
+      ${hdr('devices', t('th.devices'))}<th>${t('th.sponsor')}</th>${hdr('status', t('th.status'))}
+      <th>${t('th.enabled')}</th>
+    </tr></thead>
+    <tbody>${pageList.map(userRowHtml).join('')}</tbody>`;
+  $('#usersTable').hidden = list.length === 0;
+  $('#usersEmpty').hidden = list.length > 0;
+  const selAll = $('#selAll');
+  if (selAll) selAll.indeterminate = !allChecked && selectedVisible > 0;
+}
+
+function renderSponsors() {
+  const defId = state.settings.defaultSponsor;
+  $('#sponsorTable').innerHTML = state.sponsors.length ? `
+    <thead><tr>
+      <th>${t('th.name')}</th><th>${t('th.handle')}</th><th>${t('th.tag')}</th>
+      <th>${t('th.users')}</th><th>${t('th.default')}</th><th>${t('th.actions')}</th>
+    </tr></thead>
+    <tbody>${state.sponsors.map(s => {
+      const count = state.users.filter(u => (u.sponsor ? u.sponsor === s.id : defId === s.id)).length;
+      const isDef = defId === s.id;
+      const shown = s.revealed ? s.tag : maskTag(s.tag);
+      return `<tr>
+        <td><b>${esc(s.name)}</b>${s.note ? `<div class="small muted">${esc(s.note)}</div>` : ''}</td>
+        <td><span class="ltr">@${esc(s.handle)}</span></td>
+        <td><div class="row" style="gap:8px;flex-wrap:wrap">
+          <span class="sp-tag">${esc(shown)}</span>
+          <button class="btn btn-sm" data-act="reveal-tag" data-id="${esc(s.id)}">${s.revealed ? t('btn.hide') : t('btn.reveal')}</button>
+          <button class="btn btn-sm" data-act="copy-tag" data-id="${esc(s.id)}">${t('btn.copy')}</button>
+        </div></td>
+        <td><span class="num">${N(count)}</span></td>
+        <td>${isDef
+          ? `<span class="pill sponsor">${t('sp.defaultBadge')}</span>`
+          : `<button class="btn btn-sm" data-act="set-default" data-id="${esc(s.id)}">${t('btn.setDefault')}</button>`}</td>
+        <td><div class="row-actions">
+          <button class="btn btn-sm btn-icon" data-act="edit-sponsor" data-id="${esc(s.id)}" title="${t('btn.edit')}" aria-label="${t('btn.edit')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+          <button class="btn btn-sm btn-icon btn-danger" data-act="delete-sponsor" data-id="${esc(s.id)}" ${defId === s.id ? 'disabled' : ''} title="${defId === s.id ? esc(t('sp.cannotDeleteDefault')) : t('btn.delete')}" aria-label="${t('btn.delete')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
+        </div></td>
+      </tr>`;
+    }).join('')}</tbody>`
+    : `<tbody><tr><td><div class="empty">${t('sp.empty')}</div></td></tr></tbody>`;
+}
+
+function fillSponsorSelect(sel, value, allowNone) {
+  sel.innerHTML = (allowNone ? `<option value="">${t('set.none')}</option>` : '') +
+    state.sponsors.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (@${esc(s.handle)})</option>`).join('');
+  sel.value = value ?? '';
+}
+
+function renderTraffic() {
+  const d = seriesFor(state.range);
+  const total = d.inn.reduce((a, b) => a + b, 0) + d.out.reduce((a, b) => a + b, 0);
+  const peak = Math.max(...d.out.map((v, i) => v + d.inn[i]));
+  const over = state.users.filter(u => statusOf(u) === 'over').length;
+  $('#trafficKpis').innerHTML = [
+    [t('tr.total'), `${N(total, 2)} ${t('gb')}`],
+    [t('tr.avg'), `${N(total / state.range, 2)} ${t('gb')}`],
+    [t('tr.peak'), `${N(peak, 2)} ${t('gb')}`],
+    [t('k.over'), N(over)]
+  ].map(([l, v]) => `<div class="card kpi"><div class="lbl">${l}</div><div class="val num">${v}</div></div>`).join('');
+  drawLine($('#chartTraffic'), d);
+
+  const top = [...state.users].sort((a, b) => b.used - a.used).slice(0, 8);
+  $('#topTable').innerHTML = `<thead><tr><th>${t('th.rank')}</th><th>${t('th.user')}</th><th>${t('th.usage')}</th><th>${t('th.status')}</th></tr></thead>
+    <tbody>${top.map((u, i) => `<tr>
+      <td class="num">${N(i + 1)}</td>
+      <td><div class="user-cell"><div class="avatar" style="background:${colorOf(u.id)}">${esc(initials(u.name))}</div>
+        <div><b>${esc(u.name)}</b></div></div></td>
+      <td style="min-width:240px"><div class="row">
+        <div class="bar" style="flex:1"><span class="${barClass(u)}" style="width:${usagePct(u)}%"></span></div>
+        <span class="num small">${N(u.used, 1)} ${t('gb')}</span></div></td>
+      <td><span class="pill ${statusOf(u)}">${t('st.' + statusOf(u))}</span></td>
+    </tr>`).join('')}</tbody>`;
+}
+
+const botConfig = { token: '', admin: '', verified: null, checking: false, message: '', error: false };
+function renderServers() {
+  const fa = state.lang === 'fa';
+  const L = (a,b) => fa ? a : b;
+  const b = botConfig;
+  const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M22 3 2 11l7 3 3 7 10-18Z"/><path d="m9 14 7-6"/></svg>';
+  $('#serverGrid').innerHTML = `
+    <div class="bot-hero card"><div class="bot-emblem">${icon}</div><div><div class="bot-eyebrow">TELEGRAM / BOT MANAGEMENT</div><h3>${L('ربات تلگرام','Telegram bot')}</h3><div class="muted">${L('مدیریت دسترسی مدیر و بررسی اتصال به Telegram Bot API','Manage administrator access and verify Telegram Bot API connectivity')}</div></div><div class="spacer"></div><span id="botStatusBadge" class="pill ${b.verified?'active':'disabled'}">${b.verified?L('توکن تأیید شده','Token verified'):L('متصل نشده','Not connected')}</span></div>
+    <div class="bot-layout"><div class="card bot-form"><div class="card-head"><div><h3>${L('تنظیمات اتصال','Connection settings')}</h3><p class="sub">${L('اطلاعات ربات را از BotFather دریافت کنید.','Get your credentials from BotFather.')}</p></div></div>
+    <form id="botForm" method="post"><div class="field"><label for="botToken">${L('توکن ربات','Bot token')}</label><div class="input-row"><input id="botToken" class="input ltr-input" type="password" autocomplete="off" spellcheck="false" placeholder="123456789:AA..." value="${esc(b.token)}"><button type="button" class="btn" id="botReveal">${L('نمایش','Show')}</button></div><div class="hint">${L('توکن محرمانه است؛ آن را در اختیار دیگران قرار ندهید.','Keep your token private.')}</div></div>
+    <div class="field"><label for="botAdmin">${L('شناسهٔ عددی مدیر','Administrator numeric ID')}</label><input id="botAdmin" class="input ltr-input" inputmode="numeric" autocomplete="off" placeholder="123456789" value="${esc(b.admin)}"><div class="hint">${L('شناسه عددی حساب تلگرام مدیر، نه نام کاربری.','Numeric Telegram user ID, not a username.')}</div></div>
+    <div class="bot-actions"><button class="btn btn-primary" type="submit" ${b.checking?'disabled':''}>${b.checking?L('در حال بررسی…','Checking…'):L('بررسی اتصال','Verify connection')}</button><button type="button" id="botClear" class="btn">${L('پاک کردن اطلاعات','Clear credentials')}</button></div></form>
+    ${b.message?`<div role="status" class="bot-result ${b.error?'bot-error':''}">${esc(b.message)}</div>`:''}</div>
+    <div class="card bot-status"><h3>${L('وضعیت ربات','Bot status')}</h3><p class="sub">${L('اطلاعات هویتی و وضعیت اتصال','Identity and connection details')}</p><div class="bot-profile"><div class="bot-emblem small-emblem">${icon}</div><div><b id="botProfileName">${esc(b.verified?.first_name||L('ربات پیکربندی نشده','Unconfigured bot'))}</b><div id="botProfileHandle" class="muted ltr">${b.verified?.username?'@'+esc(b.verified.username):'—'}</div></div></div><dl class="dl bot-details"><dt>${L('شناسه ربات','Bot ID')}</dt><dd class="num" id="botProfileID">${esc(String(b.verified?.id||'—'))}</dd><dt>${L('شناسه مدیر','Admin ID')}</dt><dd class="num" id="botProfileAdmin">${esc(b.admin||'—')}</dd></dl><button id="botTest" class="btn" ${!b.verified||b.checking?'disabled':''}>${L('ارسال پیام آزمایشی به مدیر','Send test message to admin')}</button></div></div>
+    <div class="card bot-note" dir="${fa?'rtl':'ltr'}" lang="${fa?'fa':'en'}"><div class="ico">${icon}</div><div class="bot-guide-content"><b>${L('راهنمای راه‌اندازی','Setup guide')}</b><ol class="bot-guide-steps">
+      <li>${L('در تلگرام، از طریق ربات <bdi dir="ltr">@BotFather</bdi> یک ربات جدید بسازید.','Create a new bot using <bdi dir="ltr">@BotFather</bdi> in Telegram.')}</li>
+      <li>${L('توکن دریافتی و شناسهٔ عددی مدیر را در فرم بالا وارد کنید.','Enter the bot token and numeric administrator ID in the form above.')}</li>
+      <li>${L('ربات خود را در تلگرام باز کنید و دستور <bdi dir="ltr">/start</bdi> را ارسال کنید. سپس اتصال را بررسی کنید.','Open your bot in Telegram and send <bdi dir="ltr">/start</bdi>. Then verify the connection.')}</li>
+    </ol><p class="muted bot-guide-hint">${L('توکن فقط برای درخواست بررسی و پیام آزمایشی به سرور پنل فرستاده می‌شود و ذخیره نمی‌شود.','The token is sent to the panel server for verification or a test message and is kept out of storage.')}</p><a dir="ltr" href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">@BotFather ↗</a></div></div>`;
+  const token = $('#botToken'), admin = $('#botAdmin');
+  const invalidate = () => {
+    b.token = token.value.trim();
+    b.admin = admin.value.trim();
+    b.verified = null;
+    b.message = '';
+    $('#botTest').disabled = true;
+    $('#botStatusBadge').className = 'pill disabled';
+    $('#botStatusBadge').textContent = L('متصل نشده', 'Not connected');
+    $('#botProfileName').textContent = L('ربات پیکربندی نشده', 'Unconfigured bot');
+    $('#botProfileHandle').textContent = '—';
+    $('#botProfileID').textContent = '—';
+    $('#botProfileAdmin').textContent = b.admin || '—';
+    $('#botForm ~ .bot-result')?.remove();
+  };
+  token.addEventListener('input', invalidate);
+  admin.addEventListener('input', invalidate);
+  $('#botReveal').onclick = () => {
+    token.type = token.type === 'password' ? 'text' : 'password';
+    $('#botReveal').textContent = token.type === 'password' ? L('نمایش', 'Show') : L('پنهان', 'Hide');
+  };
+  $('#botClear').onclick = () => {
+    if (b.checking) return;
+    Object.assign(b, { token: '', admin: '', verified: null, message: '', error: false });
+    renderServers();
+  };
+  $('#botForm').onsubmit = event => { event.preventDefault(); void botRequest('verify'); };
+  $('#botTest').onclick = () => { void botRequest('test'); };
+  async function botRequest(action) {
+    if (b.checking) return;
+    const savedToken = token.value.trim();
+    const savedAdmin = admin.value.trim();
+    if (!/^\d{1,20}:[A-Za-z0-9_-]{20,128}$/.test(savedToken) || !/^\d{1,20}$/.test(savedAdmin)) {
+      b.error = true;
+      b.message = L('توکن و شناسهٔ عددی معتبر وارد کنید.', 'Enter a valid token and numeric ID.');
+      renderServers();
+      return;
+    }
+    b.token = savedToken;
+    b.admin = savedAdmin;
+    b.checking = true;
+    b.message = '';
+    renderServers();
+    try {
+      const data = await apiRequest(`/api/bot/${action}`, 'POST', { token: savedToken, admin: savedAdmin });
+      if (b.token !== savedToken || b.admin !== savedAdmin) return;
+      if (!data?.ok) throw new Error('bot_request_failed');
+      if (action === 'verify') b.verified = data.result;
+      b.error = false;
+      b.message = action === 'verify' ? L('توکن ربات تأیید شد.', 'Bot token verified.') : L('پیام آزمایشی ارسال شد.', 'Test message sent.');
+    } catch (error) {
+      if (error.message === 'unauthorized' || b.token !== savedToken || b.admin !== savedAdmin) return;
+      if (action === 'verify') b.verified = null;
+      b.error = true;
+      b.message = L('ارتباط ناموفق بود. توکن و برای دریافت پیام، دستور /start را بررسی کنید.',
+        'Request failed. Check the token and send /start to the bot before testing messages.');
+    } finally {
+      b.checking = false;
+      if (state.page === 'servers') renderServers();
+    }
+  }
+}
+
+function renderLogs() {
+  const filters = ['all', 'users', 'sponsors', 'settings'];
+  $('#logFilters').innerHTML = filters.map(f =>
+    `<button class="chip ${state.logFilter === f ? 'on' : ''}" data-act="log-filter" data-v="${f}">${t('lg.' + f)}</button>`).join('');
+  const matches = a =>
+    state.logFilter === 'all' ||
+    (state.logFilter === 'users' && /^ev\.(create|update|delete|enable|disable|rotate|reset|bulk)$/.test(a)) ||
+    (state.logFilter === 'sponsors' && /sponsor/i.test(a)) ||
+    (state.logFilter === 'settings' && a === 'ev.settings');
+  const query = state.query.trim().toLowerCase();
+  const rows = state.logs.filter(l => matches(l.action) && (!query || `${t(l.action)} ${l.target}`.toLowerCase().includes(query)));
+  $('#logTable').innerHTML = rows.length ? `
+    <thead><tr><th>${t('th.time')}</th><th>${t('th.action')}</th><th>${t('th.target')}</th></tr></thead>
+    <tbody>${rows.slice(0, 200).map(l => `<tr>
+      <td><span class="num">${DATETIME(l.ts)}</span><div class="small muted">${ago(l.ts)}</div></td>
+      <td><span class="pill none">${esc(t(l.action))}</span></td>
+      <td><span class="ltr">${esc(l.target)}</span></td>
+    </tr>`).join('')}</tbody>` : `<tbody><tr><td><div class="empty">${t('lg.empty')}</div></td></tr></tbody>`;
+}
+
+function renderSettings() {
+  const d = state.draft;
+  const sel = $('#defaultSponsorSel');
+  $$('[data-set]').forEach(el => {
+    const k = el.dataset.set;
+    if (el === sel) return;
+    if (el.type === 'checkbox') el.checked = !!d[k];
+    else if (document.activeElement !== el) el.value = d[k] ?? '';
+  });
+  if (document.activeElement !== sel) fillSponsorSelect(sel, d.defaultSponsor, true);
+  $('#unsaved').classList.toggle('on', isDirty());
+}
+
+const isDirty = () => JSON.stringify(state.draft) !== JSON.stringify(state.settings);
+
+const RENDER = {
+  dashboard: renderDashboard,
+  users: renderUsers,
+  sponsors: renderSponsors,
+  traffic: renderTraffic,
+  servers: renderServers,
+  logs: renderLogs,
+  settings: renderSettings
+};
+
+function render() {
+  applyChrome();
+  RENDER[state.page]();
+  if (state.drawerUser != null) {
+    const u = userById(state.drawerUser);
+    if (u && openOverlays().includes('drawerOverlay')) renderDrawer(u);
+    else closeDrawer();
+  }
+}
+
+function go(page, keepQuery = false) {
+  if (state.page === 'settings' && page !== 'settings' && isDirty()) {
+    confirmBox({
+      title: t('confirm.discard.t'), text: t('confirm.discard.x'), danger: true,
+      yes: () => { state.draft = { ...state.settings }; go(page); }
+    });
+    return;
+  }
+  state.page = page;
+  setMenu(false);
+  if (!keepQuery) { state.query = ''; $('#search').value = ''; }
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* =====================================================================
+   Drawer
+   ===================================================================== */
+function renderDrawer(u) {
+  const st = statusOf(u);
+  const eff = effectiveSponsor(u);
+  const dl = daysLeft(u);
+  const link = proxyLink(u);
+  $('#drawer').innerHTML = `
+    <div class="modal-head">
+      <div class="avatar" style="background:${colorOf(u.id)}">${esc(initials(u.name))}</div>
+      <div style="min-width:0"><h3>${esc(u.name)}</h3></div>
+      <div class="spacer"></div>
+      <span class="pill ${st}">${t('st.' + st)}</span>
+      <button class="btn btn-icon" data-act="close" aria-label="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <div class="section-mini">${t('dr.link')}</div>
+        <div class="linkbox">
+          <code>${esc(link || label('پیوند در دسترس نیست.', 'Link unavailable.'))}</code>
+          <div class="qr-box" id="qrBox" aria-label="QR" ${link ? '' : 'hidden'}></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn btn-sm btn-primary" data-act="copy-link" data-id="${u.id}" ${link ? '' : 'disabled'}>${t('btn.copy')}</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-mini">${t('dr.usage')}</div>
+        <div class="row small" style="justify-content:space-between;margin-bottom:6px">
+          <span class="num">${N(u.used, 1)} / ${u.quota == null ? t('dr.unlimited') : `${N(u.quota, 1)} ${t('gb')}`}</span>
+          <span class="num">${u.quota == null ? '' : Math.round(usagePct(u)) + '%'}</span>
+        </div>
+        <div class="bar lg"><span class="${barClass(u)}" style="width:${usagePct(u)}%"></span></div>
+      </div>
+
+      <dl class="dl">
+        <dt>${t('dr.sponsor')}</dt>
+        <dd>${eff
+          ? `<span class="pill sponsor">${esc(eff.name)}</span>${u.sponsor ? '' : ` <span class="small muted">${esc(t('dr.default', { name: eff.name }))}</span>`}`
+          : `<span class="muted">—</span>`}</dd>
+        <dt>${t('th.expires')}</dt>
+        <dd><span class="num">${u.expiresAt == null ? t('days.never') : DATE(u.expiresAt)}</span>
+          <span class="small muted">${u.expiresAt == null ? '' : (dl < 0 ? t('days.expired') : `${N(dl)} ${t('days.left')}`)}</span></dd>
+        <dt>${t('dr.period')}</dt><dd>${t('p.' + u.period)}</dd>
+        <dt>${t('dr.created')}</dt><dd><span class="num">${DATE(u.createdAt)}</span></dd>
+        <dt>${t('dr.lastSeen')}</dt><dd>${u.lastSeen ? ago(u.lastSeen) : t('dr.never')}</dd>
+        <dt>${t('th.devices')}</dt><dd><span class="num">${N(u.ips.length)} / ${u.maxIps ? N(u.maxIps) : '∞'}</span></dd>
+        <dt>${t('dr.speed')}</dt><dd><span class="num">${u.speedUp ? N(u.speedUp, 1) : '∞'} / ${u.speedDown ? N(u.speedDown, 1) : '∞'}</span></dd>
+      </dl>
+
+      <div>
+        <div class="section-mini">${t('dr.ips')}</div>
+        ${u.ips.length
+          ? `<div class="ip-list">${u.ips.map(ip => `<div class="ip-item"><code>${esc(ip)}</code><span class="pill active">${t('dr.connected')}</span></div>`).join('')}</div>`
+          : `<div class="muted small">${t('dr.noIps')}</div>`}
+      </div>
+
+      ${u.note ? `<div class="alert info"><div>${esc(u.note)}</div></div>` : ''}
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-sm" data-act="edit-user" data-id="${u.id}">${t('btn.edit')}</button>
+      <button class="btn btn-sm" data-act="rotate" data-id="${u.id}">${t('btn.rotate')}</button>
+      <button class="btn btn-sm" data-act="reset" data-id="${u.id}">${t('btn.reset')}</button>
+      <div class="spacer"></div>
+      <button class="btn btn-sm btn-danger" data-act="delete-user" data-id="${u.id}">${t('btn.delete')}</button>
+    </div>`;
+  drawQR($('#qrBox'), link);
+}
+
+async function drawQR(el, link) {
+  if (!el || !link) return;
+  try {
+    const { QRCode, ErrorCorrection } = await import('/vendor/qrcode.js');
+    const code = new QRCode(0, ErrorCorrection.M);
+    const bytes = new TextEncoder().encode(link);
+    code.addData(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
+    code.make();
+    if (!el.isConnected) return;
+    const size = code.getModuleCount();
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    const ink = document.createElementNS(ns, 'path');
+    svg.setAttribute('viewBox', `-4 -4 ${size + 8} ${size + 8}`);
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('shape-rendering', 'crispEdges');
+    ink.setAttribute('fill', '#000');
+    const cells = [];
+    for (let row = 0; row < size; row++) {
+      for (let col = 0; col < size; col++) {
+        if (code.isDark(row, col)) cells.push(`M${col} ${row}h1v1h-1z`);
+      }
+    }
+    ink.setAttribute('d', cells.join(''));
+    svg.append(ink);
+    el.replaceChildren(svg);
+  } catch {
+    el.textContent = label('ساخت QR ناموفق بود.', 'Could not draw QR.');
+  }
+}
+
+function openDrawer(id) {
+  const u = userById(id);
+  if (!u) return;
+  state.drawerUser = id;
+  renderDrawer(u);
+  openOverlay('drawerOverlay');
+}
+function closeDrawer() {
+  state.drawerUser = null;
+  closeOverlay('drawerOverlay');
+}
+
+/* =====================================================================
+   User form (create / edit)
+   ===================================================================== */
+function openUserForm(id) {
+  const u = id != null ? userById(id) : null;
+  state.editingUser = u ? u.id : null;
+  const f = $('#userForm');
+  f.reset();
+  clearFieldErrors(f);
+  $('#userTitle').textContent = u ? t('m.edit') : t('m.new');
+
+  f.elements.name.value = u ? u.name : '';
+  f.elements.secret.value = u ? u.secret : randomHex(16);
+  f.elements.note.value = u ? (u.note || '') : '';
+  f.elements.unlimited.checked = u ? u.quota == null : false;
+  f.elements.quota.value = u && u.quota != null ? u.quota : 100;
+  f.elements.period.value = u ? u.period : 'monthly';
+  f.elements.expiry.value = u ? (u.expiresAt == null ? '' : isoDate(u.expiresAt)) : isoDate(Date.now() + 30 * DAY);
+  f.elements.maxIps.value = u ? u.maxIps : 3;
+  f.elements.maxTcp.value = u ? u.maxTcp : 0;
+  f.elements.speedUp.value = u ? u.speedUp : 0;
+  f.elements.speedDown.value = u ? u.speedDown : 0;
+
+  const sel = f.elements.sponsor;
+  sel.innerHTML = `<option value="">${t('bulk.default')} — ${esc(defaultSponsor()?.name || t('set.none'))}</option>` +
+    state.sponsors.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (@${esc(s.handle)})</option>`).join('');
+  sel.value = u && u.sponsor ? u.sponsor : '';
+
+  f.elements.expiryMode.checked = false;
+  f.elements.expiryDays.value = u && u.expiresAt ? Math.min(36500, Math.max(1, Math.ceil((u.expiresAt - Date.now()) / DAY))) : 30;
+  syncExpiryMode();
+  f.elements.expiryMode.onchange = syncExpiryMode;
+  syncUnlimited();
+  f.elements.unlimited.onchange = syncUnlimited;
+  openOverlay('userOverlay');
+}
+
+function syncExpiryMode() {
+  const f = $('#userForm');
+  const days = f.elements.expiryMode.checked;
+  f.elements.expiry.hidden = days;
+  f.elements.expiry.disabled = days;
+  $('#expiryDaysWrap').hidden = !days;
+  f.elements.expiryDays.disabled = !days;
+  setFieldError(f, 'expiry', '');
+  setFieldError(f, 'expiryDays', '');
+}
+
+function syncUnlimited() {
+  const f = $('#userForm');
+  const off = f.elements.unlimited.checked;
+  f.elements.quota.disabled = off;
+  f.elements.period.disabled = off;
+  if (off) f.elements.period.value = 'none';
+}
+
+function readUserForm() {
+  const f = $('#userForm');
+  const e = f.elements;
+  return {
+    name: e.name.value.trim(),
+    secret: e.secret.value.trim().toLowerCase(),
+    note: e.note.value.trim(),
+    unlimited: e.unlimited.checked,
+    quota: e.quota.value,
+    period: e.period.value,
+    expiry: e.expiry.value,
+    expiryMode: e.expiryMode.checked,
+    expiryDays: e.expiryDays.value,
+    maxIps: e.maxIps.value,
+    maxTcp: e.maxTcp.value,
+    speedUp: e.speedUp.value,
+    speedDown: e.speedDown.value,
+    sponsor: e.sponsor.value || null
+  };
+}
+
+function validateUserForm(v) {
+  const f = $('#userForm');
+  clearFieldErrors(f);
+  const errs = {};
+  const id = state.editingUser;
+
+  if (!v.name) errs.name = t('err.required');
+  else if (!RE.username.test(v.name)) errs.name = t('err.username');
+  else if (state.users.some(u => u.name.toLowerCase() === v.name.toLowerCase() && u.id !== id)) errs.name = t('err.dupName');
+
+  if (v.note.length > 200) errs.note = t('err.len', { n: 200 });
+
+  if (!RE.hex32.test(v.secret)) errs.secret = t('err.secret');
+  else if (state.users.some(u => u.secret === v.secret && u.id !== id)) errs.secret = t('err.dupSecret');
+
+  const quota = Number(v.quota);
+  if (!v.unlimited && (v.quota === '' || !Number.isFinite(quota) || quota <= 0)) errs.quota = t('err.quota');
+  if (v.unlimited === false && v.period !== 'none' && !(quota > 0)) errs.period = t('err.period');
+
+  if (v.expiryMode) {
+    const n = Number(v.expiryDays);
+    if (!v.expiryDays || !Number.isInteger(n) || n < 1 || n > 36500) errs.expiryDays = t('err.expiryDays');
+  } else if (v.expiry && (Number.isNaN(endOfDay(v.expiry)) || id == null && endOfDay(v.expiry) < Date.now())) {
+    errs.expiry = t('err.expiry');
+  }
+
+  for (const k of ['maxIps', 'maxTcp']) {
+    const n = Number(v[k]);
+    if (v[k] === '' || !Number.isInteger(n) || n < 0) errs[k] = t('err.num');
+  }
+  for (const k of ['speedUp', 'speedDown']) {
+    const n = Number(v[k]);
+    if (v[k] === '' || !Number.isFinite(n) || n < 0) errs[k] = t('err.num');
+  }
+
+  for (const [k, m] of Object.entries(errs)) setFieldError(f, k, m);
+  return Object.keys(errs).length ? null : v;
+}
+
+function saveUser() {
+  const raw = readUserForm();
+  const v = validateUserForm(raw);
+  if (!v) { toast(t('toast.invalid'), 'warn'); return; }
+
+  const existing = state.editingUser == null ? null : userById(state.editingUser);
+  const unchangedDate = existing?.expiresAt != null && v.expiry === isoDate(existing.expiresAt);
+  const payload = {
+    name: v.name,
+    customer: existing?.customer ?? '',
+    secret: v.secret,
+    note: v.note,
+    quota: v.unlimited ? null : Number(v.quota),
+    period: v.unlimited ? 'none' : v.period,
+    expiresAt: v.expiryMode ? Date.now() + Number(v.expiryDays) * DAY
+      : unchangedDate ? existing.expiresAt : v.expiry ? endOfDay(v.expiry) : null,
+    maxIps: Number(v.maxIps),
+    maxTcp: Number(v.maxTcp),
+    speedUp: Number(v.speedUp),
+    speedDown: Number(v.speedDown),
+    sponsor: v.sponsor || ''
+  };
+
+  const path = existing ? `/api/users/${existing.id}` : '/api/users';
+  void mutate(path, existing ? 'PATCH' : 'POST', payload, () => {
+    closeOverlay('userOverlay');
+    state.editingUser = null;
+    state.selected.clear();
+    toast(existing ? t('toast.updated') : t('toast.created', { name: v.name }));
+  });
+}
+
+/* =====================================================================
+   Sponsor form
+   ===================================================================== */
+function openSponsorForm(id) {
+  const s = id != null ? sponsorById(id) : null;
+  state.editingSponsor = s ? s.id : null;
+  const f = $('#sponsorForm');
+  f.reset();
+  clearFieldErrors(f);
+  $('#sponsorTitle').textContent = s ? t('sf.edit') : t('sf.new');
+  f.elements.name.value = s ? s.name : '';
+  f.elements.handle.value = s ? s.handle : '';
+  f.elements.tag.value = s ? s.tag : '';
+  f.elements.note.value = s ? (s.note || '') : '';
+  openOverlay('sponsorOverlay');
+}
+
+function saveSponsor() {
+  const f = $('#sponsorForm');
+  clearFieldErrors(f);
+  const name = f.elements.name.value.trim();
+  const handle = f.elements.handle.value.trim().replace(/^https?:\/\/t\.me\//i, '').replace(/^@/, '');
+  const tag = f.elements.tag.value.trim().toLowerCase();
+  const note = f.elements.note.value.trim();
+  const errs = {};
+  if (!name) errs.name = t('err.required');
+  else if (name.length > 60) errs.name = t('err.len', { n: 60 });
+  if (!RE.handle.test(handle)) errs.handle = t('err.handle');
+  if (!RE.hex32.test(tag)) errs.tag = t('err.tag');
+  else if (state.sponsors.some(s => s.tag === tag && s.id !== state.editingSponsor)) errs.tag = t('err.dupTag');
+  for (const [k, m] of Object.entries(errs)) setFieldError(f, k, m);
+  if (Object.keys(errs).length) { toast(t('toast.invalid'), 'warn'); return; }
+
+  const id = state.editingSponsor;
+  const path = id == null ? '/api/sponsors' : `/api/sponsors/${encodeURIComponent(id)}`;
+  void mutate(path, id == null ? 'POST' : 'PATCH', { name, handle, tag, note }, () => {
+    closeOverlay('sponsorOverlay');
+    state.editingSponsor = null;
+    toast(t('toast.sponsorSaved'));
+  });
+}
+
+function deleteSponsor(id) {
+  const sponsor = sponsorById(id);
+  if (!sponsor) return;
+  if (state.settings.defaultSponsor === id) { toast(t('sp.cannotDeleteDefault'), 'warn'); return; }
+  const count = state.users.filter(u => u.sponsor === id).length;
+  confirmBox({
+    title: t('confirm.delSponsor.t'),
+    text: t('sp.confirmDelete', { name: sponsor.name, n: N(count) }),
+    danger: true,
+    yes: () => mutate(`/api/sponsors/${encodeURIComponent(id)}`, 'DELETE', undefined,
+      () => toast(t('toast.sponsorDeleted'))),
+  });
+}
+
+function setDefaultSponsor(id) {
+  if (state.settings.defaultSponsor === id || !sponsorById(id)) return;
+  void mutate(`/api/sponsors/${encodeURIComponent(id)}/default`, 'POST', undefined,
+    () => toast(t('toast.defaultSet')));
+}
+
+function setEnabled(user, on) {
+  const action = on ? 'enable' : 'disable';
+  void mutate(`/api/users/${user.id}/${action}`, 'POST', undefined,
+    () => toast(t(on ? 'toast.enabled' : 'toast.disabled')));
+}
+
+function confirmUserMutation(id, action) {
+  const user = userById(id);
+  if (!user) return;
+  const confirmation = action === 'delete' ? 'deleteUser' : action;
+  const path = `/api/users/${id}${action === 'delete' ? '' : `/${action}`}`;
+  const message = { delete: 'toast.deleted', rotate: 'toast.rotated', reset: 'toast.reset' }[action];
+  confirmBox({
+    title: t(`confirm.${confirmation}.t`),
+    text: t(`confirm.${confirmation}.x`, { name: user.name }),
+    danger: action !== 'reset',
+    yes: () => mutate(path, action === 'delete' ? 'DELETE' : 'POST', undefined, () => {
+      if (action === 'delete' && state.drawerUser === id) closeDrawer();
+      toast(t(message));
+    }),
+  });
+}
+
+function bulkApply(action, sponsor) {
+  const ids = [...state.selected].filter(id => userById(id));
+  if (!ids.length) { toast(t('toast.noneSelected'), 'warn'); return; }
+  void mutate('/api/users/bulk', 'POST', { ids, action, sponsor }, () => {
+    state.selected.clear();
+    toast(t('toast.bulk'));
+  });
+}
+
+/* =====================================================================
+   Settings
+   ===================================================================== */
+function readSettingsField(el) {
+  if (el.type === 'checkbox') return el.checked;
+  if (el.type === 'number') return el.value === '' ? '' : Number(el.value);
+  return el.value;
+}
+
+function validateSettings() {
+  const d = state.draft;
+  const errs = {};
+  const sess = Number(d.sessionMinutes);
+  const ret = Number(d.retentionDays);
+
+  if (!String(d.panelName || '').trim()) errs.panelName = t('err.required');
+  if (!Number.isInteger(sess) || sess < 5 || sess > 1440) errs.sessionMinutes = t('err.session');
+  if (!Number.isInteger(ret) || ret < 7 || ret > 365) errs.retentionDays = t('err.retention');
+
+  $$('[data-err]').forEach(x => { x.textContent = ''; });
+  $$('[data-set].invalid').forEach(x => x.classList.remove('invalid'));
+  for (const [k, m] of Object.entries(errs)) {
+    const el = document.querySelector(`[data-set="${k}"]`);
+    if (el) el.classList.add('invalid');
+    const box = document.querySelector(`[data-err="${k}"]`);
+    if (box) box.textContent = m;
+  }
+  return Object.keys(errs).length === 0;
+}
+
+function saveSettings() {
+  if (!validateSettings()) { toast(t('toast.invalid'), 'warn'); return; }
+  const { panelName, defaultSponsor, sessionMinutes, retentionDays, lang, theme } = state.draft;
+  const payload = { panelName: String(panelName).trim(), defaultSponsor: defaultSponsor || '',
+    sessionMinutes: Number(sessionMinutes), retentionDays: Number(retentionDays) };
+  void mutate('/api/settings', 'PATCH', payload, () => {
+    state.lang = lang;
+    state.theme = theme;
+    applyChrome();
+    toast(t('toast.saved'));
+  }, { discardDraft: true });
+}
+
+/* =====================================================================
+   Event wiring
+   ===================================================================== */
+document.addEventListener('click', e => {
+  document.querySelectorAll('.client-menu[open]').forEach(menu => { if (!menu.contains(e.target) || e.target.closest('.client-menu-list button')) menu.open=false; });
+  // Sidebar navigation
+  const nav = e.target.closest('[data-nav]');
+  if (nav) { go(nav.dataset.nav); return; }
+
+  // Range segmented control
+  const seg = e.target.closest('[data-seg="range"] button');
+  if (seg) { state.range = +seg.dataset.v; render(); return; }
+
+  // Overlay backdrop closes dialogs
+  if (e.target.classList && e.target.classList.contains('overlay')) {
+    const id = e.target.id;
+    if (id === 'drawerOverlay') closeDrawer();
+    else if (id === 'confirmOverlay') { closeOverlay(id); state.confirmCb = null; }
+    else closeOverlay(id);
+    return;
+  }
+
+  // Row click opens the drawer (ignore clicks on controls)
+  const actEl = e.target.closest('[data-act]');
+  if (!actEl) {
+    const row = e.target.closest('tr[data-row]');
+    if (row && !e.target.closest('button,input,label,select,a,textarea')) openDrawer(+row.dataset.row);
+    return;
+  }
+
+  const act = actEl.dataset.act;
+  const raw = actEl.dataset.id;        // string; users are numeric, sponsors are 's…'
+  const uidNum = raw != null ? +raw : null;
+  const v = actEl.dataset.v;
+
+  switch (act) {
+    case 'close': {
+      const open = openOverlays();
+      if (open.includes('confirmOverlay')) { closeOverlay('confirmOverlay'); state.confirmCb = null; }
+      else if (open.includes('drawerOverlay')) closeDrawer();
+      else if (open.includes('userOverlay')) closeOverlay('userOverlay');
+      else if (open.includes('sponsorOverlay')) closeOverlay('sponsorOverlay');
+      return;
+    }
+    case 'new-user': openUserForm(null); return;
+    case 'view-user': openDrawer(uidNum); return;
+    case 'edit-user': closeDrawer(); openUserForm(uidNum); return;
+    case 'delete-user': confirmUserMutation(uidNum, 'delete'); return;
+    case 'rotate': confirmUserMutation(uidNum, 'rotate'); return;
+    case 'reset': confirmUserMutation(uidNum, 'reset'); return;
+    case 'regen-secret': {
+      const f = $('#userForm');
+      f.elements.secret.value = randomHex(16);
+      setFieldError(f, 'secret', '');
+      return;
+    }
+    case 'save-user': saveUser(); return;
+    case 'copy-link': { const u = userById(uidNum); if (u && proxyLink(u)) copyText(proxyLink(u)); return; }
+
+    case 'filter': state.filter = v; state.usersPage=1; state.selected.clear(); render(); return;
+    case 'client-page': state.usersPage=+v; render(); return;
+    case 'sort': {
+      state.usersPage=1; state.sort = state.sort.key === v ? { key: v, dir: -state.sort.dir } : { key: v, dir: 1 };
+      render(); return;
+    }
+    case 'clear-sel': state.selected.clear(); render(); return;
+    case 'bulk-enable': bulkApply('enable'); return;
+    case 'bulk-disable':
+      confirmBox({
+        title: t('confirm.bulkDisable.t'), danger: true,
+        text: t('confirm.bulkDisable.x', { n: N(state.selected.size) }),
+        yes: () => bulkApply('disable')
+      });
+      return;
+    case 'bulk-reset': bulkApply('reset'); return;
+    case 'bulk-apply-sponsor': {
+      const val = $('#bulkSponsor').value;
+      if (val === '__none') { toast(t('toast.noneSelected'), 'warn'); return; }
+      bulkApply('sponsor', val);
+      return;
+    }
+
+    case 'new-sponsor': openSponsorForm(null); return;
+    case 'edit-sponsor': openSponsorForm(raw); return;
+    case 'save-sponsor': saveSponsor(); return;
+    case 'delete-sponsor': deleteSponsor(raw); return;
+    case 'set-default': setDefaultSponsor(raw); return;
+    case 'reveal-tag': {
+      const s = sponsorById(raw);
+      if (s) { s.revealed = !s.revealed; render(); }
+      return;
+    }
+    case 'copy-tag': { const s = sponsorById(raw); if (s) copyText(s.tag); return; }
+
+    case 'log-filter': state.logFilter = v; render(); return;
+    case 'export-csv': exportCsv(); return;
+    case 'save-settings': saveSettings(); return;
+    case 'discard-settings':
+      state.draft = { ...state.settings };
+      render();
+      toast(t('confirm.discard.t'));
+      return;
+
+    case 'confirm-no': closeOverlay('confirmOverlay'); state.confirmCb = null; return;
+    case 'confirm-yes': {
+      const cb = state.confirmCb;
+      state.confirmCb = null;
+      closeOverlay('confirmOverlay');
+      if (typeof cb === 'function') cb();
+      return;
+    }
+  }
+});
+
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.matches('[data-sel]')) {
+    const id = +el.dataset.sel;
+    if (el.checked) state.selected.add(id); else state.selected.delete(id);
+    render();
+    return;
+  }
+  if (el.id === 'clientSort') { const [key,dir]=el.value.split(':'); state.sort={key,dir:+dir}; state.usersPage=1; render(); return; }
+  if (el.id === 'selAll' || el.id === 'mobileSelectAll') {
+    const visible = filteredUsers().map(u => u.id);
+    if (el.checked) visible.forEach(id => state.selected.add(id));
+    else visible.forEach(id => state.selected.delete(id));
+    render();
+    return;
+  }
+  if (el.matches('[data-toggle]')) {
+    const u = userById(+el.dataset.toggle);
+    if (u) {
+      const requested = el.checked;
+      el.checked = u.enabled;
+      setEnabled(u, requested);
+    }
+    return;
+  }
+  if (el.matches('[data-set]') && state.page === 'settings') {
+    state.draft[el.dataset.set] = readSettingsField(el);
+    renderSettings();
+  }
+});
+
+document.addEventListener('input', e => {
+  const el = e.target;
+
+  if (el.matches('[data-set]') && state.page === 'settings') {
+    state.draft[el.dataset.set] = readSettingsField(el);
+    $('#unsaved').classList.toggle('on', isDirty());
+    el.classList.remove('invalid');
+    const box = document.querySelector(`[data-err="${el.dataset.set}"]`);
+    if (box) box.textContent = '';
+    return;
+  }
+
+  if (el.id === 'search') {
+    state.query = el.value; state.usersPage=1;
+    if (state.page === 'users' || state.page === 'logs') render();
+    else if (el.value) go('users', true);
+    else render();
+    return;
+  }
+
+  if (el.closest('#userForm, #sponsorForm') && el.name) {
+    el.classList.remove('invalid');
+    const box = el.closest('.field')?.querySelector('.err');
+    if (box) box.textContent = '';
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (sidebar && sidebar.classList.contains('open')) { setMenu(false); return; }
+    const open = openOverlays();
+    if (open.includes('confirmOverlay')) { closeOverlay('confirmOverlay'); state.confirmCb = null; }
+    else if (open.includes('drawerOverlay')) closeDrawer();
+    else if (open.includes('userOverlay')) closeOverlay('userOverlay');
+    else if (open.includes('sponsorOverlay')) closeOverlay('sponsorOverlay');
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    $('#search').focus();
+    return;
+  }
+  if (e.key === 'Enter' && e.target.matches('#userForm input:not([type=checkbox])')) {
+    e.preventDefault(); saveUser();
+  }
+  if (e.key === 'Enter' && e.target.matches('#sponsorForm input')) {
+    e.preventDefault(); saveSponsor();
+  }
+});
+
+$('#themeBtn').addEventListener('click', () => {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  state.settings.theme = state.theme;
+  state.draft.theme = state.theme;
+  render();
+});
+
+/* =====================================================================
+   Uptime
+   ===================================================================== */
+/* ---------- CSV export (no secrets are included) ---------- */
+function exportCsv() {
+  const rows = filteredUsers();
+  if (!rows.length) { toast(t('users.empty'), 'warn'); return; }
+  const cell = v => {
+    let s = v == null ? '' : String(v);
+    if (/^\s*[=+\-@]/.test(s)) s = "'" + s;              // defuse spreadsheet formulas
+    return /[",\r\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  const head = ['username', 'customer', 'status', 'used_gb', 'quota_gb', 'expires', 'devices', 'max_devices', 'sponsor', 'enabled'];
+  const lines = [head.join(',')].concat(rows.map(u => {
+    const sp = effectiveSponsor(u);
+    return [
+      u.name, u.customer || '', statusOf(u), u.used.toFixed(2),
+      u.quota == null ? '' : u.quota,
+      u.expiresAt == null ? '' : isoDate(u.expiresAt),
+      u.ips.length, u.maxIps || '', sp ? sp.name : '', u.enabled ? 'yes' : 'no'
+    ].map(cell).join(',');
+  }));
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `telyx-users-${isoDate(Date.now())}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast(t('toast.exported'));
+}
+
+/* ---------- Mobile menu (hamburger drawer) ---------- */
+const sidebar = $('#sidebar');
+const scrim = $('#scrim');
+const menuBtn = $('#menuBtn');
+const mainEl = $('#main');
+function setMenu(open) {
+  if (!sidebar) return;
+  sidebar.classList.toggle('open', open);
+  scrim.classList.toggle('on', open);
+  menuBtn.setAttribute('aria-expanded', String(open));
+  menuBtn.setAttribute('aria-label', open ? t('menu.close') : t('menu.open'));
+  mainEl.inert = open;
+  document.body.style.overflow = open ? 'hidden' : '';
+  if (open) {
+    const first = sidebar.querySelector('.nav-item');
+    if (first) setTimeout(() => first.focus(), 60);
+  }
+}
+menuBtn.addEventListener('click', () => setMenu(!sidebar.classList.contains('open')));
+scrim.addEventListener('click', () => setMenu(false));
+window.matchMedia('(min-width: 981px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
+
+/* ---------- Sign out ---------- */
+$('#logoutBtn').addEventListener('click', async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    await apiRequest('/api/logout', 'POST');
+    location.replace('/login.html?lang=' + state.lang);
+  } catch (error) {
+    if (error.message !== 'unauthorized') toast(label('خروج تأیید نشد. دوباره تلاش کنید.', 'Sign-out could not be confirmed. Try again.'), 'bad');
+  } finally { button.disabled = false; }
+});
+
+const fmtUptime = ms => {
+  const s = Math.floor(ms / 1000);
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+  return `${d}d ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m`;
+};
+const tickUptime = () => {
+  const available = state.engine?.status === 'online' && Number.isFinite(state.engine.uptimeMs);
+  $('#uptime').textContent = available ? fmtUptime(state.engine.uptimeMs + Date.now() - state.engineObserved) : '—';
+};
+setInterval(tickUptime, 30000);
+setInterval(() => {
+  if (!document.hidden && !writing && !openOverlays().length && state.page !== 'servers' && !isDirty()) void refreshState();
+}, 30000);
+
+const params = new URLSearchParams(location.search);
+try {
+  const savedLanguage = localStorage.getItem('telyx-language');
+  if (savedLanguage === 'fa' || savedLanguage === 'en') state.lang = savedLanguage;
+  if (localStorage.getItem('telyx-theme') === 'dark') state.theme = 'dark';
+} catch { /* Optional display preferences. */ }
+const initialLang = params.get('lang');
+if (initialLang === 'fa' || initialLang === 'en') state.lang = initialLang;
+state.settings.lang = state.lang;
+state.settings.theme = state.theme;
+state.draft = { ...state.settings };
+$('#stateRetry').addEventListener('click', () => { if (!writing) void refreshState(); });
+$('#userForm').addEventListener('submit', event => { event.preventDefault(); saveUser(); });
+$('#sponsorForm').addEventListener('submit', event => { event.preventDefault(); saveSponsor(); });
+render();
+tickUptime();
+void refreshState();
+})();
+</script>
+
+</body>
+</html>
