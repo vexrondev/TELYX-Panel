@@ -387,7 +387,7 @@ sys.exit(1)' "$arch" <<<"$json")" || { fail "No stable Go archive was found for 
   tmp="$(mktemp -d -t telyx-go.XXXXXXXX)" || return 1
   curl -fsSL --connect-timeout 15 --max-time 900 -o "$tmp/$file" "https://go.dev/dl/$file" \
     || { rm -rf -- "$tmp"; fail "Downloading Go failed."; return 1; }
-  if ! printf '%s  %s\n' "$sha" "$tmp/$file" | sha256sum -c --status; then
+  if [[ "$(sha256_of "$tmp/$file")" != "$sha" ]]; then
     rm -rf -- "$tmp"; fail "The Go archive checksum does not match."; return 1
   fi
   rm -rf -- "$GO_ROOT" && tar -C /usr/local -xzf "$tmp/$file"
@@ -398,16 +398,43 @@ sys.exit(1)' "$arch" <<<"$json")" || { fail "No stable Go archive was found for 
   ok "Installed $("$GO_ROOT/bin/go" version)"
 }
 
-# verify_sha256 CHECKSUM_FILE NAME FILE
-# Accepts "hash  name", "hash *name" and "hash name" layouts of published checksum files.
+# checksum_for CHECKSUM_FILE ASSET_NAME -> prints the SHA-256 published for that file.
+# Accepts "hash  name", "hash *name", "hash ./name" and "hash path/name" lines.
+checksum_for() {
+  python3 - "$1" "$2" <<'PY'
+import os, sys
+path, wanted = sys.argv[1], sys.argv[2]
+with open(path, encoding="utf-8") as fh:
+    for line in fh:
+        parts = line.split()
+        if len(parts) < 2 or len(parts[0]) != 64:
+            continue
+        name = os.path.basename(parts[-1].lstrip("*"))
+        if name == wanted:
+            print(parts[0].lower())
+            sys.exit(0)
+sys.exit(1)
+PY
+}
+
+# sha256_of FILE -> prints the SHA-256 of FILE.
+sha256_of() {
+  python3 - "$1" <<'PY'
+import hashlib, sys
+digest = hashlib.sha256()
+with open(sys.argv[1], "rb") as fh:
+    for chunk in iter(lambda: fh.read(1 << 20), b""):
+        digest.update(chunk)
+print(digest.hexdigest())
+PY
+}
+
+# verify_sha256 CHECKSUM_FILE NAME FILE -> success only when the published digest matches.
 verify_sha256() {
-  local checksum_file="$1" name="$2" file="$3" expected actual
-  expected="$(awk -v wanted="$name" '{ n = $2; sub(/^\*/, "", n); if (n == wanted) { print $1; exit } }' "$checksum_file")"
-  if [[ ! "$expected" =~ ^[0-9a-fA-F]{64}$ ]]; then
-    return 1
-  fi
-  actual="$(sha256sum -- "$file" | awk '{print $1}')"
-  [[ "${actual,,}" == "${expected,,}" ]]
+  local expected actual
+  expected="$(checksum_for "$1" "$2")" || return 1
+  actual="$(sha256_of "$3")" || return 1
+  [[ "$actual" == "$expected" ]]
 }
 
 ensure_caddy() {
@@ -429,7 +456,7 @@ ensure_caddy() {
     checksums="caddy_${version}_checksums.txt"
     local work
     work="$(mktemp -d -t telyx-caddy.XXXXXXXX)" || return 1
-    local base="https://github.com/caddyserver/caddy/releases/download/${tag}"
+    local base="${TELYX_CADDY_DOWNLOAD_BASE:-https://github.com/caddyserver/caddy/releases/download/${tag}}"
     curl -fsSL --connect-timeout 15 --max-time 300 -o "$work/$asset" "$base/$asset" \
       && curl -fsSL --connect-timeout 15 -o "$work/$checksums" "$base/$checksums" \
       || { rm -rf -- "$work"; fail "Downloading Caddy failed."; return 1; }
