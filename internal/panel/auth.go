@@ -130,6 +130,13 @@ func syncDirectory(path string) error {
 
 // SetPassword creates or updates an administrator using an atomic password file replacement.
 func SetPassword(stateDir, username, password string) error {
+	return SetPasswordReplacing(stateDir, username, password, "")
+}
+
+// SetPasswordReplacing creates or updates an administrator. When replaceUser names another
+// existing administrator, that account is removed in the same atomic write, so a renamed
+// login cannot keep working.
+func SetPasswordReplacing(stateDir, username, password, replaceUser string) error {
 	if stateDir == "" {
 		return errors.New("state directory is required")
 	}
@@ -163,6 +170,12 @@ func SetPassword(stateDir, username, password string) error {
 	digest, err := pbkdf2.Key(sha256.New, password, salt, passwordIterations, sha256.Size)
 	if err != nil {
 		return err
+	}
+	if replaceUser != "" && replaceUser != username {
+		if _, ok := credentials.Users[replaceUser]; !ok {
+			return fmt.Errorf("administrator %q does not exist", replaceUser)
+		}
+		delete(credentials.Users, replaceUser)
 	}
 	credentials.Users[username] = passwordRecord{
 		Salt: hex.EncodeToString(salt), Hash: hex.EncodeToString(digest), Iterations: passwordIterations,

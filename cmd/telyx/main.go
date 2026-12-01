@@ -93,6 +93,7 @@ func changePassword(args []string, input io.Reader) error {
 	stateDir := flags.String("state-dir", defaultStateDir, "directory for TELYX data")
 	username := flags.String("user", "admin", "panel account username")
 	readStdin := flags.Bool("password-stdin", false, "read a single password line from standard input")
+	replaceUser := flags.String("replace-user", "", "remove this existing administrator after setting the new one")
 	if err := parseFlags(flags, args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return nil
@@ -111,7 +112,7 @@ func changePassword(args []string, input io.Reader) error {
 		return errors.New("password input is too long")
 	}
 	password = strings.TrimSuffix(password, "\n")
-	return panel.SetPassword(*stateDir, *username, password)
+	return panel.SetPasswordReplacing(*stateDir, *username, password, *replaceUser)
 }
 
 type healthReply struct {

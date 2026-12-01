@@ -6,30 +6,53 @@ live counters and manages the accounts used by the same proxy process.
 
 ## Linux installation
 
-Use a systemd host and Go 1.24 or newer. Extract the source or clone the
-repository, then run this from its root with sudo access.
+On a Linux server with systemd, run this single command:
 
 ```bash
-sudo bash install.sh --install
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/vexrondev/TELYX-Panel/main/install.sh)"
 ```
 
-Set `TELYX_PUBLIC_HOST` to the hostname or IP address that Telegram clients
-can reach. The installer prompts for this too. The default proxy port is TCP
-443. The administrator panel listens on `127.0.0.1:8080`. The `telyx` systemd
-service runs both listeners as an unprivileged user.
+The installer shows an interactive menu:
 
-Forward the panel port using SSH and open `http://127.0.0.1:8080/` on your
-device. Create a proxy account before sharing its connection link.
+| Option | What it does |
+| --- | --- |
+| 1) Install | Downloads TELYX, installs Go 1.24 if needed, builds, sets up the `telyx` service, and creates a random panel username and password. The summary shows the address, username and password once. |
+| 2) Change username and password | Replaces the panel login with the username and password you choose. The old login stops working immediately. |
+| 3) Update | Compares the installed version with the latest release and updates when a newer version exists. Accounts and settings are kept; a failed start rolls back. |
+| 4) Uninstall | Asks `y/n`. `n` returns to the menu. `y` removes TELYX completely, including accounts and data. |
+
+The installer asks for the public hostname or IP address used in proxy links. It
+suggests the server's public IP; press Enter to accept it.
+
+The proxy listens on TCP 443. The administrator panel listens only on
+`127.0.0.1:8080`. Open it from your own computer through an SSH tunnel:
 
 ```bash
 ssh -N -L 8080:127.0.0.1:8080 user@your-server
 ```
 
-Use `sudo bash install.sh --check` to check the service and its listeners.
-Use `sudo bash install.sh --password` to change the administrator password.
-To update, extract the new source into a separate directory and run
-`sudo bash install.sh --update` from that directory. The installation uses
-the local source and keeps accounts and settings under `/var/lib/telyx`.
+Then open `http://127.0.0.1:8080/` in your browser and sign in with the
+username and password from the installation summary.
+
+### Scripted use
+
+```bash
+sudo bash install.sh --install     # install
+sudo bash install.sh --password    # change username and password
+sudo bash install.sh --update      # update
+sudo bash install.sh --uninstall   # remove completely (asks for confirmation)
+sudo bash install.sh --status      # version and service state
+sudo bash install.sh --check       # loopback health check
+```
+
+Optional environment variables: `TELYX_PUBLIC_HOST` (public address),
+`TELYX_PORT` (loopback panel port, default 8080), `TELYX_PROXY_PORT` (default
+443), `TELYX_ADMIN_USER` and `TELYX_ADMIN_PASSWORD` (set your own first
+account for unattended installs), and `TELYX_BINARY` (use a prebuilt binary
+instead of building).
+
+Accounts and settings live in `/var/lib/telyx`; configuration is in
+`/etc/telyx`.
 
 ## Source layout
 
