@@ -1,0 +1,14 @@
+/bin/
+/dist/
+/telyx
+/state/
+.env
+.env.*
+*.log
+*.zip
+auth.json
+.auth.lock
+.auth-*.tmp
+proxy-state.json
+.proxy-state.lock
+.proxy-state-*
