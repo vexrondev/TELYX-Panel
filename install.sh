@@ -473,6 +473,34 @@ verify_sha256() {
   [[ "$actual" == "$expected" ]]
 }
 
+api_asset_digest() {
+  # api_asset_digest RELEASE_JSON ASSET_NAME -> prints the sha256 GitHub publishes for it, or nothing.
+  python3 -c '
+import json, sys
+name = sys.argv[1]
+for asset in json.load(sys.stdin).get("assets", []):
+    if asset.get("name") == name and str(asset.get("digest", "")).startswith("sha256:"):
+        print(asset["digest"].split(":", 1)[1].lower())
+        break
+' "$2" <<<"$1" 2>/dev/null
+}
+
+caddy_archive_ok() {
+  # caddy_archive_ok ARCHIVE CHECKSUM_FILE ASSET API_DIGEST
+  # Accepts the archive when its SHA-256 equals the published checksum or GitHub's asset digest.
+  local archive="$1" checksums="$2" asset="$3" api="$4" expected actual
+  actual="$(sha256_of "$archive")" || return 1
+  expected="$(checksum_for "$checksums" "$asset" 2>/dev/null || true)"
+  if [[ -n "$expected" && "$actual" == "$expected" ]]; then return 0; fi
+  if [[ -n "$api" && "$actual" == "$api" ]]; then
+    warn "The checksum file does not match this archive; GitHub's published digest matches, so the archive is accepted."
+    return 0
+  fi
+  warn "Expected ${expected:-<no entry in checksum file>} (checksum file) / ${api:-<no digest>} (GitHub)."
+  warn "Downloaded archive hashes to $actual."
+  return 1
+}
+
 ensure_caddy() {
   # Caddy is the HTTPS front end for the panel. It is installed under PREFIX/bin.
   local target="$PREFIX/bin/caddy" arch json tag version asset checksums
@@ -496,8 +524,17 @@ ensure_caddy() {
     curl -fsSL --connect-timeout 15 --max-time 300 -o "$work/$asset" "$base/$asset" \
       && curl -fsSL --connect-timeout 15 -o "$work/$checksums" "$base/$checksums" \
       || { rm -rf -- "$work"; fail "Downloading Caddy failed."; return 1; }
-    if ! verify_sha256 "$work/$checksums" "$asset" "$work/$asset"; then
-      rm -rf -- "$work"; fail "The Caddy archive checksum does not match the release."; return 1
+    local digest attempt verified=0
+    digest="$(api_asset_digest "$json" "$asset")"
+    for attempt in 1 2; do
+      if caddy_archive_ok "$work/$asset" "$work/$checksums" "$asset" "$digest"; then verified=1; break; fi
+      if (( attempt == 1 )); then
+        warn "Verification failed; downloading the Caddy archive again …"
+        curl -fsSL --connect-timeout 15 --max-time 300 -o "$work/$asset" "$base/$asset" || break
+      fi
+    done
+    if (( verified == 0 )); then
+      rm -rf -- "$work"; fail "Caddy could not be verified. Installation stopped; nothing was changed."; return 1
     fi
     tar -xzf "$work/$asset" -C "$work" caddy && install -m 0755 -- "$work/caddy" "$target"
     local status=$?
