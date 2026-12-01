@@ -398,6 +398,18 @@ sys.exit(1)' "$arch" <<<"$json")" || { fail "No stable Go archive was found for 
   ok "Installed $("$GO_ROOT/bin/go" version)"
 }
 
+# verify_sha256 CHECKSUM_FILE NAME FILE
+# Accepts "hash  name", "hash *name" and "hash name" layouts of published checksum files.
+verify_sha256() {
+  local checksum_file="$1" name="$2" file="$3" expected actual
+  expected="$(awk -v wanted="$name" '{ n = $2; sub(/^\*/, "", n); if (n == wanted) { print $1; exit } }' "$checksum_file")"
+  if [[ ! "$expected" =~ ^[0-9a-fA-F]{64}$ ]]; then
+    return 1
+  fi
+  actual="$(sha256sum -- "$file" | awk '{print $1}')"
+  [[ "${actual,,}" == "${expected,,}" ]]
+}
+
 ensure_caddy() {
   # Caddy is the HTTPS front end for the panel. It is installed under PREFIX/bin.
   local target="$PREFIX/bin/caddy" arch json tag version asset checksums
@@ -421,8 +433,8 @@ ensure_caddy() {
     curl -fsSL --connect-timeout 15 --max-time 300 -o "$work/$asset" "$base/$asset" \
       && curl -fsSL --connect-timeout 15 -o "$work/$checksums" "$base/$checksums" \
       || { rm -rf -- "$work"; fail "Downloading Caddy failed."; return 1; }
-    if ! ( cd -- "$work" && grep -F "  $asset" "$checksums" | sha256sum -c --status ); then
-      rm -rf -- "$work"; fail "The Caddy archive checksum does not match."; return 1
+    if ! verify_sha256 "$work/$checksums" "$asset" "$work/$asset"; then
+      rm -rf -- "$work"; fail "The Caddy archive checksum does not match the release."; return 1
     fi
     tar -xzf "$work/$asset" -C "$work" caddy && install -m 0755 -- "$work/caddy" "$target"
     local status=$?
