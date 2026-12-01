@@ -138,7 +138,40 @@ func requestScheme(r *http.Request) string {
 	if r.TLS != nil {
 		return "https"
 	}
+	if trustedProxyRequest(r) && strings.EqualFold(strings.TrimSpace(r.Header.Get("X-Forwarded-Proto")), "https") {
+		return "https"
+	}
 	return "http"
+}
+
+// trustedProxyRequest reports whether the request came from a loopback peer. The panel only
+// listens on loopback, so that peer is the local TLS reverse proxy, which alone may supply
+// forwarding headers.
+func trustedProxyRequest(r *http.Request) bool {
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		host = r.RemoteAddr
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
+}
+
+// clientAddress returns the address used for login throttling. Behind the local proxy the
+// real client is the last X-Forwarded-For entry, which the proxy appends itself.
+func clientAddress(r *http.Request) string {
+	if trustedProxyRequest(r) {
+		if forwarded := r.Header.Values("X-Forwarded-For"); len(forwarded) > 0 {
+			parts := strings.Split(forwarded[len(forwarded)-1], ",")
+			if ip := net.ParseIP(strings.TrimSpace(parts[len(parts)-1])); ip != nil {
+				return ip.String()
+			}
+		}
+	}
+	peer, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return r.RemoteAddr
+	}
+	return peer
 }
 
 func explicitPort(address *url.URL) string {
@@ -175,7 +208,7 @@ func sameOrigin(r *http.Request) bool {
 
 func makeCookie(w http.ResponseWriter, r *http.Request, value string, ttl time.Duration) {
 	cookie := &http.Cookie{
-		Name: cookieName, Value: value, Path: "/", HttpOnly: true, Secure: r.TLS != nil,
+		Name: cookieName, Value: value, Path: "/", HttpOnly: true, Secure: requestScheme(r) == "https",
 		SameSite: http.SameSiteStrictMode,
 	}
 	if value == "" {
@@ -374,10 +407,7 @@ func (s *server) login(w http.ResponseWriter, r *http.Request) {
 		replyError(http.StatusServiceUnavailable, "no_users")
 		return
 	}
-	peer, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		peer = r.RemoteAddr
-	}
+	peer := clientAddress(r)
 	if !s.tryLogin(peer) {
 		w.Header().Set("Retry-After", "300")
 		replyError(http.StatusTooManyRequests, "rate_limited")

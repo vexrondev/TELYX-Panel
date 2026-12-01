@@ -12,27 +12,35 @@ On a Linux server with systemd, run this single command:
 sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/vexrondev/TELYX-Panel/main/install.sh)"
 ```
 
-The installer shows an interactive menu:
+The installer shows an English menu:
 
 | Option | What it does |
 | --- | --- |
-| 1) Install | Downloads TELYX, installs Go 1.24 if needed, builds, sets up the `telyx` service, and creates a random panel username and password. The summary shows the address, username and password once. |
-| 2) Change username and password | Replaces the panel login with the username and password you choose. The old login stops working immediately. |
-| 3) Update | Compares the installed version with the latest release and updates when a newer version exists. Accounts and settings are kept; a failed start rolls back. |
-| 4) Uninstall | Asks `y/n`. `n` returns to the menu. `y` removes TELYX completely, including accounts and data. |
+| 1) Install | Installs Go and Caddy if needed, builds TELYX, starts the services, and creates a random panel username and password. The summary shows the panel address, username and password once. |
+| 2) Change panel username and password | Replaces the login. The old login stops working immediately. |
+| 3) Update TELYX | Updates to the latest release when a newer version exists. Accounts and settings are kept; a failed start rolls back. |
+| 4) Uninstall | Asks for confirmation. `n` returns to the menu; `y` removes TELYX completely, including accounts and certificates. |
 
-The installer asks for the public hostname or IP address used in proxy links. It
-suggests the server's public IP; press Enter to accept it.
+### HTTPS for the panel
 
-The proxy listens on TCP 443. The administrator panel listens only on
-`127.0.0.1:8080`. Open it from your own computer through an SSH tunnel:
+The installer asks whether you have a domain name pointing to this server:
+
+- **Yes:** enter the domain. The panel is served at `https://your-domain:8443/`
+  with a certificate issued automatically by Let's Encrypt. Ports 80 and 8443
+  must be reachable from the internet, and the domain must point to the server.
+- **No (default):** the panel is served at `https://<server IP>:8443/` with a
+  self-signed certificate for that IP. Your browser shows a one-time warning;
+  accept it to open the panel.
+
+The proxy listens on TCP 443. The panel's service listens only on
+`127.0.0.1:8080`; Caddy is the only public HTTPS entry point.
+
+If you prefer not to use the public HTTPS port, open an SSH tunnel and use
+`http://127.0.0.1:8080/` in your browser:
 
 ```bash
 ssh -N -L 8080:127.0.0.1:8080 user@your-server
 ```
-
-Then open `http://127.0.0.1:8080/` in your browser and sign in with the
-username and password from the installation summary.
 
 ### Scripted use
 
@@ -41,18 +49,19 @@ sudo bash install.sh --install     # install
 sudo bash install.sh --password    # change username and password
 sudo bash install.sh --update      # update
 sudo bash install.sh --uninstall   # remove completely (asks for confirmation)
-sudo bash install.sh --status      # version and service state
-sudo bash install.sh --check       # loopback health check
+sudo bash install.sh --status      # versions and service state
+sudo bash install.sh --check       # health check of the panel and HTTPS
 ```
 
-Optional environment variables: `TELYX_PUBLIC_HOST` (public address),
-`TELYX_PORT` (loopback panel port, default 8080), `TELYX_PROXY_PORT` (default
-443), `TELYX_ADMIN_USER` and `TELYX_ADMIN_PASSWORD` (set your own first
-account for unattended installs), and `TELYX_BINARY` (use a prebuilt binary
-instead of building).
+Optional environment variables: `TELYX_DOMAIN` (domain name), `TELYX_PUBLIC_HOST`
+(server IP when no domain is used), `TELYX_WEB_PORT` (HTTPS port, default 8443),
+`TELYX_PROXY_PORT` (default 443), `TELYX_PORT` (loopback panel port, default 8080),
+`TELYX_ADMIN_USER` and `TELYX_ADMIN_PASSWORD` (choose your own first login),
+`TELYX_BINARY` (use a prebuilt TELYX binary) and `TELYX_CADDY_BINARY` (use a
+prebuilt Caddy binary).
 
-Accounts and settings live in `/var/lib/telyx`; configuration is in
-`/etc/telyx`.
+Accounts and settings are in `/var/lib/telyx`; configuration and certificates are
+in `/etc/telyx`.
 
 ## Source layout
 
@@ -63,7 +72,7 @@ Accounts and settings live in `/var/lib/telyx`; configuration is in
 | `internal/manage/` | Accounts, limits, usage, settings and management API |
 | `internal/panel/` | Web server, administrator sign-in and session handling |
 | `web/` | Two supplied HTML pages and the offline QR encoder |
-| `install.sh` and `deploy/` | Installer and systemd service template |
+| `install.sh` and `deploy/` | Installer, HTTPS front end setup and systemd service template |
 
 The repository contains source, tests, and notices. Runtime state and built
 binaries are ignored by Git.
