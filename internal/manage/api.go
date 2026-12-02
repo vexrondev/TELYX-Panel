@@ -107,12 +107,6 @@ func (s *Store) routes() *http.ServeMux {
 	mux.HandleFunc("DELETE /api/sponsors/{id}", s.editSponsor)
 	mux.HandleFunc("POST /api/sponsors/{id}/default", s.defaultSponsor)
 	mux.HandleFunc("PATCH /api/settings", s.updateSettings)
-	mux.HandleFunc("DELETE /api/logs", func(w http.ResponseWriter, r *http.Request) {
-		result(w, s.change(panel.Actor(r.Context()), func(db *database) (string, string, []int64, error) {
-			db.Events = nil
-			return "ev.clearLogs", "TELYX", nil, nil
-		}))
-	})
 	mux.HandleFunc("POST /api/bot/{action}", s.callBot)
 	return mux
 }
@@ -414,8 +408,6 @@ func (s *Store) defaultSponsor(w http.ResponseWriter, r *http.Request) {
 
 func (s *Store) updateSettings(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		Lang           *string `json:"lang"`
-		Theme          *string `json:"theme"`
 		PanelName      *string `json:"panelName"`
 		SessionMinutes *int    `json:"sessionMinutes"`
 		RetentionDays  *int    `json:"retentionDays"`
@@ -426,18 +418,6 @@ func (s *Store) updateSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	result(w, s.change(panel.Actor(r.Context()), func(db *database) (string, string, []int64, error) {
-		if req.Lang != nil {
-			if *req.Lang != "fa" && *req.Lang != "en" {
-				return "", "", nil, invalid("invalid_language")
-			}
-			db.Settings.Lang = *req.Lang
-		}
-		if req.Theme != nil {
-			if *req.Theme != "light" && *req.Theme != "dark" {
-				return "", "", nil, invalid("invalid_theme")
-			}
-			db.Settings.Theme = *req.Theme
-		}
 		if req.PanelName != nil {
 			name := strings.TrimSpace(*req.PanelName)
 			if name == "" || utf8.RuneCountInString(name) > 80 {

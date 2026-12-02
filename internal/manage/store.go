@@ -72,8 +72,6 @@ type sponsor struct {
 }
 
 type settings struct {
-	Lang           string `json:"lang"`
-	Theme          string `json:"theme"`
 	PanelName      string `json:"panelName"`
 	SessionMinutes int    `json:"sessionMinutes"`
 	RetentionDays  int    `json:"retentionDays"`
@@ -196,12 +194,6 @@ func (s *Store) load() error {
 		}
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return err
-	}
-	if s.state.Settings.Lang != "en" {
-		s.state.Settings.Lang = "fa"
-	}
-	if s.state.Settings.Theme != "light" {
-		s.state.Settings.Theme = "dark"
 	}
 	if s.state.Usage == nil {
 		s.state.Usage = make(map[int64]accountUsage)
