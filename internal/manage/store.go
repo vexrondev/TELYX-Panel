@@ -29,7 +29,7 @@ import (
 )
 
 const (
-	Version      = "3.3.4"
+	Version      = "3.3.5"
 	maxUsers     = 512
 	maxSponsors  = 256
 	maxEvents    = 1000

@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.5
+
+- Keeps the dashboard focused on live server monitoring. Traffic, user status, and activity remain available on their own pages.
+- Improves Persian wording, including the Activity Log and form labels.
+- Redesigns the Inbounds list for mobile, with live statuses and contextual controls.
+
 ## 3.3.4
 
 - Verifies the running panel's embedded UI during installation and health checks.
