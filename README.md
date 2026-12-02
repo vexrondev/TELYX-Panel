@@ -18,7 +18,7 @@ The installer shows an English menu:
 | --- | --- |
 | 1) Install | Installs Go and Caddy if needed, builds TELYX, starts the services, and creates a random panel username and password. The summary shows the panel address, username and password once. |
 | 2) Change panel username and password | Replaces the login. The old login stops working immediately. |
-| 3) Update TELYX | Updates to the latest release when a newer version exists. Accounts and settings are kept; a failed start rolls back. |
+| 3) Update TELYX | Updates from the extracted source or the latest GitHub release. The update keeps accounts and settings and rolls back if TELYX fails to start. |
 | 4) Uninstall | Asks for confirmation. `n` returns to the menu; `y` removes TELYX completely, including accounts and certificates. |
 
 ### HTTPS for the panel
@@ -57,11 +57,30 @@ Optional environment variables: `TELYX_DOMAIN` (domain name), `TELYX_PUBLIC_HOST
 (server IP when no domain is used), `TELYX_WEB_PORT` (HTTPS port, default 8443),
 `TELYX_PROXY_PORT` (default 443), `TELYX_PORT` (loopback panel port, default 8080),
 `TELYX_ADMIN_USER` and `TELYX_ADMIN_PASSWORD` (choose your own first login),
-`TELYX_BINARY` (use a prebuilt TELYX binary) and `TELYX_CADDY_BINARY` (use a
-prebuilt Caddy binary).
+`TELYX_BINARY` (use a prebuilt TELYX binary with the package's version) and
+`TELYX_CADDY_BINARY` (use a prebuilt Caddy binary).
 
 Accounts and settings are in `/var/lib/telyx`; configuration and certificates are
 in `/etc/telyx`.
+
+### Upgrade from a source ZIP
+
+On the server with TELYX already installed, extract the ZIP and run these
+commands from the directory containing `install.sh`, `go.mod`, and `VERSION`.
+
+```bash
+sudo bash install.sh --update
+sudo bash install.sh --status
+sudo bash install.sh --check
+```
+
+The installer builds the version in the extracted directory and reuses the
+existing administrator login, proxy accounts, settings, and HTTPS setup.
+It also applies a same-version ZIP when the installed release predates source
+verification or its build inputs differ. Repeating the update with the same
+verified source skips the rebuild.
+The health check confirms that the HTTPS front end serves the installed
+panel revision on builds that report it.
 
 ## Source layout
 

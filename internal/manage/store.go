@@ -29,7 +29,7 @@ import (
 )
 
 const (
-	Version      = "3.3.1"
+	Version      = "3.3.4"
 	maxUsers     = 512
 	maxSponsors  = 256
 	maxEvents    = 1000
@@ -97,18 +97,23 @@ type event struct {
 }
 
 type database struct {
-	NextID   int64                  `json:"nextId"`
-	Users    []Account              `json:"users"`
-	Sponsors []sponsor              `json:"sponsors"`
-	Settings settings               `json:"settings"`
-	Usage    map[int64]accountUsage `json:"usage"`
-	Traffic  map[string]counts      `json:"traffic"`
-	Events   []event                `json:"events"`
+	NextID         int64                  `json:"nextId"`
+	Users          []Account              `json:"users"`
+	Sponsors       []sponsor              `json:"sponsors"`
+	Inbounds       []inbound              `json:"inbounds,omitempty"`
+	Settings       settings               `json:"settings"`
+	Usage          map[int64]accountUsage `json:"usage"`
+	Traffic        map[string]counts      `json:"traffic"`
+	InboundTraffic map[string]counts      `json:"inboundTraffic,omitempty"`
+	Events         []event                `json:"events"`
 }
 
 type lease struct {
-	ip     netip.Addr
-	cancel context.CancelFunc
+	ip             netip.Addr
+	inboundID      string
+	context        context.Context
+	cancel         context.CancelFunc
+	chargedTraffic bool
 }
 
 type Store struct {
@@ -130,6 +135,8 @@ type Store struct {
 	closeErr   error
 	closed     bool
 	lastSave   error
+	inbounds   inboundRuntime
+	relay      *core.Relay
 }
 
 func Open(stateDir, publicHost string, publicPort int) (*Store, error) {
@@ -151,6 +158,7 @@ func Open(stateDir, publicHost string, publicPort int) (*Store, error) {
 		directory: stateDir, lock: lock, publicHost: publicHost, publicPort: publicPort, version: Version,
 		started: time.Now(), active: make(map[int64]map[*lease]struct{}),
 		done: make(chan struct{}), stop: make(chan struct{}),
+		relay: core.NewRelay(),
 		state: database{
 			Settings: settings{PanelName: "TELYX Panel", SessionMinutes: 30, RetentionDays: 90},
 		},
@@ -200,6 +208,9 @@ func (s *Store) load() error {
 	}
 	if s.state.Traffic == nil {
 		s.state.Traffic = make(map[string]counts)
+	}
+	if s.state.InboundTraffic == nil {
+		s.state.InboundTraffic = make(map[string]counts)
 	}
 	return nil
 }
@@ -262,11 +273,15 @@ func (s *Store) Close() error {
 		<-s.done
 		s.mu.Lock()
 		s.closed = true
+		for id := range s.inbounds.running {
+			s.stopInboundLocked(id)
+		}
 		for id := range s.active {
 			s.cancelUser(id)
 		}
 		s.closeErr = errors.Join(s.flush(), s.lock.Close())
 		s.mu.Unlock()
+		s.inbounds.workers.Wait()
 	})
 	return s.closeErr
 }
@@ -305,9 +320,13 @@ func (s *Store) Credentials() []core.Credential {
 }
 
 func (s *Store) Admit(credential core.Credential, source netip.Addr) (*core.Session, error) {
+	return s.admit(credential, source, primaryInboundID, nil)
+}
+
+func (s *Store) admit(credential core.Credential, source netip.Addr, id string, listener *inboundListener) (*core.Session, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.closed {
+	if s.closed || listener != nil && (s.inbounds.running[id] != listener || listener.context.Err() != nil) {
 		return nil, errAdmission
 	}
 	i := findUser(s.state.Users, credential.ID)
@@ -341,12 +360,16 @@ func (s *Store) Admit(credential core.Credential, source netip.Addr) (*core.Sess
 	}
 	var ctx context.Context
 	var cancel context.CancelFunc
-	if account.ExpiresAt != nil {
-		ctx, cancel = context.WithDeadline(context.Background(), time.UnixMilli(*account.ExpiresAt))
-	} else {
-		ctx, cancel = context.WithCancel(context.Background())
+	parent := context.Background()
+	if listener != nil {
+		parent = listener.context
 	}
-	item := &lease{ip: source, cancel: cancel}
+	if account.ExpiresAt != nil {
+		ctx, cancel = context.WithDeadline(parent, time.UnixMilli(*account.ExpiresAt))
+	} else {
+		ctx, cancel = context.WithCancel(parent)
+	}
+	item := &lease{ip: source, inboundID: id, context: ctx, cancel: cancel}
 	if leases == nil {
 		leases = make(map[*lease]struct{})
 		s.active[account.ID] = leases
@@ -358,7 +381,7 @@ func (s *Store) Admit(credential core.Credential, source netip.Addr) (*core.Sess
 	return &core.Session{
 		Context: ctx, SpeedUp: bytesPerSecond(account.SpeedUp), SpeedDown: bytesPerSecond(account.SpeedDown),
 		Charge: func(up, down int64) bool {
-			return s.charge(account.ID, item, ctx, up, down)
+			return s.charge(account.ID, item, up, down)
 		},
 		Release: func() {
 			cancel()
@@ -372,12 +395,12 @@ func (s *Store) Admit(credential core.Credential, source netip.Addr) (*core.Sess
 	}, nil
 }
 
-func (s *Store) charge(id int64, item *lease, ctx context.Context, up, down int64) bool {
+func (s *Store) charge(id int64, item *lease, up, down int64) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	_, stillActive := s.active[id][item]
 	i := findUser(s.state.Users, id)
-	if !stillActive || i < 0 || ctx.Err() != nil || up < 0 || down < 0 || up > math.MaxInt64-down {
+	if !stillActive || i < 0 || item.context.Err() != nil || up < 0 || down < 0 || up > math.MaxInt64-down {
 		return false
 	}
 	account := s.state.Users[i]
@@ -387,6 +410,7 @@ func (s *Store) charge(id int64, item *lease, ctx context.Context, up, down int6
 	if account.Quota != nil && size > quotaBytes(account)-usage.Bytes {
 		return false
 	}
+	item.chargedTraffic = item.chargedTraffic || size > 0
 	usage.Bytes = saturate(usage.Bytes, size)
 	usage.LastSeen = now.UnixMilli()
 	s.state.Usage[id] = usage
@@ -394,6 +418,11 @@ func (s *Store) charge(id int64, item *lease, ctx context.Context, up, down int6
 	bucket := s.state.Traffic[day]
 	bucket.Up, bucket.Down = saturate(bucket.Up, up), saturate(bucket.Down, down)
 	s.state.Traffic[day] = bucket
+	if size > 0 {
+		inbound := s.state.InboundTraffic[item.inboundID]
+		inbound.Up, inbound.Down = saturate(inbound.Up, up), saturate(inbound.Down, down)
+		s.state.InboundTraffic[item.inboundID] = inbound
+	}
 	s.dirty = true
 	return true
 }

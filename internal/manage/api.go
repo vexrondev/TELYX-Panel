@@ -43,12 +43,18 @@ type changeFunc func(*database) (operation string, target string, disconnect []i
 func (s *Store) change(actor string, update changeFunc) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	return s.changeLocked(actor, update)
+}
+
+func (s *Store) changeLocked(actor string, update changeFunc) error {
 	if s.closed {
 		return apiError{http.StatusServiceUnavailable, "state_unavailable"}
 	}
 	next := s.state
 	next.Users = slices.Clone(s.state.Users)
 	next.Sponsors = slices.Clone(s.state.Sponsors)
+	next.Inbounds = slices.Clone(s.state.Inbounds)
+	next.InboundTraffic = maps.Clone(s.state.InboundTraffic)
 	next.Usage = maps.Clone(s.state.Usage)
 	next.Traffic = maps.Clone(s.state.Traffic)
 	operation, target, disconnect, err := update(&next)
@@ -94,9 +100,16 @@ func (s *Store) routes() *http.ServeMux {
 	mux.HandleFunc("GET /api/state", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, s.snapshot())
 	})
+	mux.HandleFunc("GET /api/presence", func(w http.ResponseWriter, _ *http.Request) {
+		writeJSON(w, http.StatusOK, s.presence())
+	})
 	mux.HandleFunc("GET /api/server-metrics", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, monitor.snapshot())
 	})
+	mux.HandleFunc("GET /api/inbounds", s.listInbounds)
+	mux.HandleFunc("POST /api/inbounds", s.editInbound)
+	mux.HandleFunc("PATCH /api/inbounds/{id}", s.editInbound)
+	mux.HandleFunc("DELETE /api/inbounds/{id}", s.editInbound)
 	mux.HandleFunc("POST /api/users", s.editUser)
 	mux.HandleFunc("PATCH /api/users/{id}", s.editUser)
 	mux.HandleFunc("DELETE /api/users/{id}", s.userAction)

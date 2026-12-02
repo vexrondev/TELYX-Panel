@@ -18,7 +18,6 @@ import (
 	"syscall"
 	"time"
 
-	"telyx/internal/core"
 	"telyx/internal/manage"
 	"telyx/internal/panel"
 	"telyx/web"
@@ -43,7 +42,7 @@ func main() {
 
 func run(ctx context.Context, args []string, input io.Reader, output io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("usage: telyx {serve,set-password,health,--version}")
+		return errors.New("usage: telyx {serve,set-password,health,--version,--panel-revision}")
 	}
 	switch args[0] {
 	case "serve":
@@ -55,8 +54,11 @@ func run(ctx context.Context, args []string, input io.Reader, output io.Writer) 
 	case "--version", "version":
 		_, err := fmt.Fprintln(output, version)
 		return err
+	case "--panel-revision":
+		_, err := fmt.Fprintln(output, web.PanelRevision())
+		return err
 	case "--help", "-h", "help":
-		_, err := fmt.Fprintln(output, "Usage: telyx {serve,set-password,health,--version}. Run a command with --help for its options.")
+		_, err := fmt.Fprintln(output, "Usage: telyx {serve,set-password,health,--version,--panel-revision}. Run a command with --help for its options.")
 		return err
 	default:
 		return fmt.Errorf("unknown TELYX command %q", args[0])
@@ -116,14 +118,17 @@ func changePassword(args []string, input io.Reader) error {
 }
 
 type healthReply struct {
-	Service string `json:"service"`
-	Status  string `json:"status"`
+	Service       string `json:"service"`
+	Status        string `json:"status"`
+	Version       string `json:"version"`
+	PanelRevision string `json:"panelRevision"`
 }
 
 func healthResponse(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
-	_ = json.NewEncoder(w).Encode(healthReply{Service: "telyx", Status: "ok"})
+	w.Header().Set("X-TELYX-Panel-Revision", web.PanelRevision())
+	_ = json.NewEncoder(w).Encode(healthReply{Service: "telyx", Status: "ok", Version: version, PanelRevision: web.PanelRevision()})
 }
 
 func probe(ctx context.Context, args []string, output io.Writer) error {
@@ -156,10 +161,16 @@ func probe(ctx context.Context, args []string, output io.Writer) error {
 	}
 	defer response.Body.Close()
 	var status healthReply
-	if response.StatusCode != http.StatusOK || json.NewDecoder(io.LimitReader(response.Body, 4096)).Decode(&status) != nil || status != (healthReply{Service: "telyx", Status: "ok"}) {
+	if response.StatusCode != http.StatusOK || json.NewDecoder(io.LimitReader(response.Body, 4096)).Decode(&status) != nil || status.Service != "telyx" || status.Status != "ok" {
 		return errors.New("unexpected TELYX health response")
 	}
-	_, err = fmt.Fprintln(output, "TELYX is listening on both configured addresses.")
+	if status.PanelRevision != web.PanelRevision() {
+		return errors.New("the running TELYX panel does not match the installed UI build")
+	}
+	if status.Version != version {
+		return fmt.Errorf("running TELYX version %q does not match installed version %q", status.Version, version)
+	}
+	_, err = fmt.Fprintf(output, "TELYX is listening on both configured addresses. Panel revision: %s\n", status.PanelRevision)
 	return err
 }
 
@@ -217,9 +228,10 @@ func serve(ctx context.Context, args []string) (result error) {
 	return runServers(ctx, server, panelListener, proxyListener, store)
 }
 
-func runServers(ctx context.Context, server *http.Server, panelListener, proxyListener net.Listener, accounts core.Accounts) error {
+func runServers(ctx context.Context, server *http.Server, panelListener, proxyListener net.Listener, store *manage.Store) error {
 	child, cancel := context.WithCancel(ctx)
 	defer cancel()
+	store.StartInbounds(child, proxyListener.Addr().(*net.TCPAddr))
 	results := make(chan error, 2)
 	go func() {
 		err := server.Serve(panelListener)
@@ -230,7 +242,7 @@ func runServers(ctx context.Context, server *http.Server, panelListener, proxyLi
 		results <- nil
 	}()
 	go func() {
-		err := core.Serve(child, proxyListener, accounts)
+		err := store.ServeProxy(child, proxyListener)
 		if err != nil && !errors.Is(err, net.ErrClosed) && !errors.Is(err, context.Canceled) {
 			results <- fmt.Errorf("proxy service: %w", err)
 			return

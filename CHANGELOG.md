@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.3.4
+
+- Verifies the running panel's embedded UI during installation and health checks.
+- Uses the source fingerprint to distinguish two local archives with the same version.
+- Recognizes dotted public release prefixes when comparing versions.
+
+## 3.3.3
+
+- Refreshes the dashboard, navigation, and mobile sign-in screen.
+- Shows live users after their connected sessions carry proxy traffic and preserves the open section on reload.
+- Manages sponsored channels from Users and supports assigning a new channel directly from the user form.
+- Adds persistent MTProto listeners that share user credentials and limits. User links and QR codes can target a running listener.
+- Supports upgrades from an extracted source ZIP.
+
 ## 3.3.1
 - The installer uses the newest GitHub release as the TELYX version and downloads that release.
 - Building checks for at least 1 GB of free disk space and keeps its temporary files on the install disk

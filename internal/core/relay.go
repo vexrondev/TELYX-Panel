@@ -45,18 +45,38 @@ type Session struct {
 	Release   func()
 }
 
-// Serve accepts MTProto connections and relays authenticated streams to their
-// Telegram data centers. It owns ln and drains connections before returning.
+// Relay shares connection limits and replay detection across listeners.
+type Relay struct {
+	connections chan struct{}
+	handshakes  chan struct{}
+	recent      *replayCache
+}
+
+func NewRelay() *Relay {
+	return &Relay{
+		connections: make(chan struct{}, maxConnections),
+		handshakes:  make(chan struct{}, maxHandshakes),
+		recent:      newReplayCache(),
+	}
+}
+
+// Serve runs a single-listener relay.
 func Serve(ctx context.Context, ln net.Listener, accounts Accounts) error {
-	return serve(ctx, ln, accounts, dialTelegram)
+	return NewRelay().Serve(ctx, ln, accounts)
 }
 
 func serve(ctx context.Context, ln net.Listener, accounts Accounts, dialDC func(context.Context, int16) (net.Conn, error)) error {
+	return NewRelay().serve(ctx, ln, accounts, dialDC)
+}
+
+// Serve relays authenticated connections to Telegram. It owns the listener and drains its connections before returning.
+func (r *Relay) Serve(ctx context.Context, ln net.Listener, accounts Accounts) error {
+	return r.serve(ctx, ln, accounts, dialTelegram)
+}
+
+func (r *Relay) serve(ctx context.Context, ln net.Listener, accounts Accounts, dialDC func(context.Context, int16) (net.Conn, error)) error {
 	ctx, cancel := context.WithCancel(ctx)
 	stopListener := context.AfterFunc(ctx, func() { ln.Close() })
-	connections := make(chan struct{}, maxConnections)
-	handshakes := make(chan struct{}, maxHandshakes)
-	recent := newReplayCache()
 	var active sync.WaitGroup
 	defer func() {
 		cancel()
@@ -74,15 +94,15 @@ func serve(ctx context.Context, ln net.Listener, accounts Accounts, dialDC func(
 			return err
 		}
 		select {
-		case connections <- struct{}{}:
+		case r.connections <- struct{}{}:
 		default:
 			client.Close()
 			continue
 		}
 		select {
-		case handshakes <- struct{}{}:
+		case r.handshakes <- struct{}{}:
 		default:
-			<-connections
+			<-r.connections
 			client.Close()
 			continue
 		}
@@ -90,13 +110,13 @@ func serve(ctx context.Context, ln net.Listener, accounts Accounts, dialDC func(
 		active.Add(1)
 		go func() {
 			defer active.Done()
-			defer func() { <-connections }()
+			defer func() { <-r.connections }()
 			defer client.Close()
 			stopClient := context.AfterFunc(ctx, func() { client.Close() })
 			defer stopClient()
 
-			credential, dc, send, receive, ok := authenticate(client, accounts, recent)
-			<-handshakes
+			credential, dc, send, receive, ok := authenticate(client, accounts, r.recent)
+			<-r.handshakes
 			if !ok || ctx.Err() != nil {
 				return
 			}

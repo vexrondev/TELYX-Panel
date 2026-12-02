@@ -28,6 +28,7 @@ readonly RELEASE_API_URL="${TELYX_RELEASE_API_URL:-https://api.github.com/repos/
 readonly MIN_FREE_KB=1048576          # 1 GiB needed to compile TELYX
 readonly REPO_VERSION_URL="${TELYX_VERSION_URL:-https://raw.githubusercontent.com/${REPO_SLUG}/main/VERSION}"
 SOURCE_VERSION=""
+SOURCE_FINGERPRINT=""
 readonly CADDY_API_URL="${TELYX_CADDY_API_URL:-https://api.github.com/repos/caddyserver/caddy/releases/latest}"
 readonly GO_ROOT="/usr/local/go"
 readonly GO_MIN_MINOR=24
@@ -234,7 +235,7 @@ detect_public_ip() {
 
 check_commands() {
   local cmd missing=()
-  for cmd in python3 curl tar install realpath flock openssl; do
+  for cmd in python3 curl tar install realpath flock openssl sort; do
     command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd")
   done
   if (( ${#missing[@]} > 0 )); then
@@ -333,6 +334,59 @@ local_source_dir() {
   fi
 }
 
+valid_release_version() { [[ "$1" =~ ^[A-Za-z0-9._+-]{1,64}$ ]]; }
+
+release_version() {
+  local tag="$1"
+  if [[ "$tag" =~ ^v\.([0-9]+(\.[0-9]+)+)$ ]]; then
+    printf '%s' "${BASH_REMATCH[1]}"
+  else
+    printf '%s' "${tag#v}"
+  fi
+}
+
+fingerprint_local_source() {
+  python3 - "$SOURCE_DIR" "${TELYX_BINARY:-}" <<'PY'
+import hashlib
+import os
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1])
+binary = sys.argv[2]
+fingerprint = hashlib.sha256()
+
+def add_file(label, path):
+    if not path.is_file():
+        raise OSError(f"Not a regular file: {path}")
+    content = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            content.update(block)
+    fingerprint.update(os.fsencode(label) + b"\0" + content.digest())
+
+def raise_walk_error(error):
+    raise error
+
+try:
+    inputs = [source / "VERSION", source / "deploy/telyx.service.in"]
+    if binary:
+        add_file("prebuilt/telyx", Path(binary))
+    else:
+        inputs.append(source / "go.mod")
+        if (source / "go.sum").is_file():
+            inputs.append(source / "go.sum")
+        for folder in ("cmd", "internal", "web"):
+            for directory, _, filenames in os.walk(source / folder, onerror=raise_walk_error):
+                inputs.extend(Path(directory) / name for name in filenames)
+    for path in sorted(inputs):
+        add_file(path.relative_to(source).as_posix(), path)
+except OSError as error:
+    sys.exit(f"Could not fingerprint the local build inputs: {error}")
+print(fingerprint.hexdigest())
+PY
+}
+
 latest_release_tag() {
   # Prints the tag of the newest GitHub release (for example v3.3.1), or nothing.
   curl -fsSL --connect-timeout 10 --max-time 15 "$RELEASE_API_URL" 2>/dev/null \
@@ -346,7 +400,10 @@ except Exception:
 ensure_source() {
   [[ -n "$SOURCE_DIR" ]] && return 0
   SOURCE_DIR="$(local_source_dir)"
-  [[ -n "$SOURCE_DIR" ]] && return 0
+  if [[ -n "$SOURCE_DIR" ]]; then
+    SOURCE_FINGERPRINT="$(fingerprint_local_source)" || return 1
+    return 0
+  fi
   local tag archive
   tag="$(latest_release_tag)"
   if [[ -n "${TELYX_ARCHIVE_URL:-}" ]]; then
@@ -368,7 +425,7 @@ ensure_source() {
     return 1
   fi
   SOURCE_DIR="$SOURCE_TMP/src"
-  if [[ -n "$tag" ]]; then SOURCE_VERSION="${tag#v}"; fi
+  if [[ -n "$tag" ]]; then SOURCE_VERSION="$(release_version "$tag")"; fi
   if [[ -z "$SOURCE_VERSION" ]]; then SOURCE_VERSION="$(head -n1 -- "$SOURCE_DIR/VERSION" | tr -d '\r')"; fi
   return 0
 }
@@ -546,9 +603,9 @@ ensure_caddy() {
 }
 
 build_release() {
-  local build_user="" build_uid builder_home builder_path account version
+  local build_user="" build_uid builder_home builder_path account version built_version
   version="${SOURCE_VERSION:-$(head -n1 -- "$SOURCE_DIR/VERSION")}" || return 1
-  if [[ ! "$version" =~ ^[A-Za-z0-9._+-]{1,64}$ ]]; then fail "The VERSION file is invalid."; return 1; fi
+  if ! valid_release_version "$version"; then fail "The VERSION file is invalid."; return 1; fi
   if [[ -n "${TELYX_BINARY:-}" ]]; then
     [[ -f "$TELYX_BINARY" ]] || { fail "TELYX_BINARY must be a file."; return 1; }
     install -m 0755 -- "$TELYX_BINARY" "$RELEASE/telyx" || return 1
@@ -589,7 +646,24 @@ build_release() {
     fi
     install -m 0755 -- "$TEMP_DIR/build/telyx" "$RELEASE/telyx" || return 1
   fi
-  printf '%s\n' "$version" >"$RELEASE/VERSION" && chmod 0644 -- "$RELEASE/VERSION"
+  built_version="$(as_service "$RELEASE/telyx" --version)" || {
+    fail "Could not read the TELYX binary version."
+    return 1
+  }
+  if [[ "$built_version" != "$version" ]]; then
+    fail "The TELYX binary does not match the requested version $version."
+    return 1
+  fi
+  printf '%s\n' "$version" >"$RELEASE/VERSION" && chmod 0644 -- "$RELEASE/VERSION" || return 1
+  if [[ -n "$SOURCE_FINGERPRINT" ]]; then
+    local fingerprint_after_build
+    fingerprint_after_build="$(fingerprint_local_source)" || return 1
+    if [[ "$fingerprint_after_build" != "$SOURCE_FINGERPRINT" ]]; then
+      fail "The local build inputs changed during the build. Run the installer again."
+      return 1
+    fi
+    printf '%s\n' "$SOURCE_FINGERPRINT" >"$RELEASE/SOURCE_SHA256" && chmod 0644 -- "$RELEASE/SOURCE_SHA256" || return 1
+  fi
 }
 
 # ------------------------------------------------------------ HTTPS setup ----
@@ -796,18 +870,41 @@ activate() {
     systemctl enable --quiet "$UNIT" || return 1
     systemctl restart "$WEB_UNIT" || return 1
     systemctl enable --quiet "$WEB_UNIT" || return 1
-    check_https || warn "HTTPS is not answering yet. For a domain, the first certificate can take a minute: journalctl -u $WEB_UNIT -n 50"
+    check_https || {
+      if [[ "$?" == 1 ]]; then
+        warn "HTTPS is not answering yet. For a domain, the first certificate can take a minute: journalctl -u $WEB_UNIT -n 50"
+      fi
+    }
   fi
   write_configuration || return 1
   COMMITTED=1
 }
 
 check_https() {
-  local attempt code
+  local attempt reply code observed expected path=login.html
+  expected="$("$PREFIX/current/telyx" --panel-revision 2>/dev/null)" || expected=""
+  if [[ "$expected" =~ ^[0-9a-f]{64}$ ]]; then
+    path=healthz
+  else
+    expected=""
+  fi
   for attempt in {1..60}; do
-    code="$(curl -ksS -o /dev/null -w '%{http_code}' --max-time 5 \
-      --resolve "$PUBLIC_HOST:$WEB_PORT:127.0.0.1" "https://$PUBLIC_HOST:$WEB_PORT/login.html" 2>/dev/null)"
-    if [[ "$code" == 200 ]]; then ok "HTTPS panel responds on port $WEB_PORT"; return 0; fi
+    reply="$(curl -ksS --noproxy '*' -D - -o /dev/null -w '%{http_code}' --max-time 5 \
+      --resolve "$PUBLIC_HOST:$WEB_PORT:127.0.0.1" "https://$PUBLIC_HOST:$WEB_PORT/$path" 2>/dev/null)" || reply=""
+    code="${reply##*$'\n'}"
+    if [[ "$code" == 200 ]]; then
+      if [[ -n "$expected" ]]; then
+        observed="$(awk 'tolower($0) ~ /^x-telyx-panel-revision:/ {
+          sub(/^[^:]*:[ \t]*/, ""); sub(/[ \t\r]+$/, ""); print
+        }' <<<"$reply")"
+        if [[ "$observed" != "$expected" ]]; then
+          warn "HTTPS responded on port $WEB_PORT but did not serve the installed panel revision."
+          return 2
+        fi
+      fi
+      ok "HTTPS panel responds on port $WEB_PORT"
+      return 0
+    fi
     sleep 1
   done
   return 1
@@ -948,19 +1045,44 @@ update_action() {
   if ! is_installed; then fail "TELYX is not installed. Run the installation first."; return 1; fi
   check_commands || return 1
   initialize_locations && read_configuration || return 1
-  local current latest
+  local current latest version_source=latest
   current="$(installed_version)"
-  latest="$(latest_release_tag)"
-  latest="${latest#v}"
-  if [[ -z "$latest" ]]; then
-    latest="$(curl -fsSL --connect-timeout 10 --max-time 15 "$REPO_VERSION_URL" 2>/dev/null | head -n1 | tr -d '\r')" || latest=""
-  fi
   info "Installed version: $current"
-  if [[ -n "$latest" && "$latest" == "$current" && -f "$CONF_DIR/Caddyfile" ]]; then
-    ok "TELYX is already on the latest version ($current)."
+  SOURCE_DIR="$(local_source_dir)"
+  SOURCE_VERSION=""
+  SOURCE_FINGERPRINT=""
+  if [[ -n "$SOURCE_DIR" ]]; then
+    version_source="local source"
+    latest="$(head -n1 -- "$SOURCE_DIR/VERSION")" || return 1
+    latest="${latest%$'\r'}"
+    if ! valid_release_version "$latest"; then fail "The VERSION file is invalid."; return 1; fi
+    SOURCE_VERSION="$latest"
+  else
+    latest="$(release_version "$(latest_release_tag)")"
+    if [[ -z "$latest" ]]; then
+      latest="$(curl -fsSL --connect-timeout 10 --max-time 15 "$REPO_VERSION_URL" 2>/dev/null | head -n1 | tr -d '\r')" || latest=""
+      latest="$(release_version "$latest")"
+    fi
+  fi
+  if [[ "$current" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$latest" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] &&
+    ! printf '%s\n' "$current" "$latest" | LC_ALL=C sort -VC; then
+    if [[ "$version_source" == "local source" ]]; then
+      fail "Local source version $latest is older than installed version $current."
+      return 1
+    fi
+    ok "Installed version $current is newer than the available release $latest."
     return 0
   fi
-  if [[ -n "$latest" ]]; then info "Latest version: $latest"; fi
+  if [[ -n "$SOURCE_DIR" ]]; then
+    SOURCE_FINGERPRINT="$(fingerprint_local_source)" || return 1
+  fi
+  if [[ -n "$latest" && "$latest" == "$current" && -f "$CONF_DIR/Caddyfile" &&
+    ( -z "$SOURCE_FINGERPRINT" || ( -f "$PREFIX/current/SOURCE_SHA256" &&
+      "$(cat -- "$PREFIX/current/SOURCE_SHA256" 2>/dev/null)" == "$SOURCE_FINGERPRINT" ) ) ]]; then
+    ok "TELYX is already on the $version_source version ($current)."
+    return 0
+  fi
+  if [[ -n "$latest" ]]; then info "${version_source^} version: $latest"; fi
 
   if [[ -z "$WEB_MODE" ]]; then
     info "This installation predates HTTPS support. Choose the HTTPS settings now."
@@ -1028,7 +1150,12 @@ check_health() {
   validate_paths && read_configuration || return 1
   if [[ ! -x "$PREFIX/current/telyx" ]]; then fail "TELYX is not installed."; return 1; fi
   "$PREFIX/current/telyx" health --panel-addr="127.0.0.1:$PANEL_PORT" || return 1
-  if [[ -n "$PUBLIC_HOST" ]] && check_https; then :; else warn "The HTTPS front end did not answer."; return 1; fi
+  if [[ -z "$PUBLIC_HOST" ]]; then warn "The HTTPS host is not configured."; return 1; fi
+  check_https || {
+    local status=$?
+    if [[ "$status" == 1 ]]; then warn "The HTTPS front end did not answer."; fi
+    return "$status"
+  }
 }
 
 # ----------------------------------------------------------------- menu ------
@@ -1088,7 +1215,7 @@ Usage: sudo bash install.sh [--install | --password | --update | --uninstall | -
 Without an option the interactive menu is shown.
   --install     Install TELYX with HTTPS for the panel
   --password    Change the panel username and password
-  --update      Update TELYX to the latest version
+  --update      Update TELYX from local source or the latest GitHub release
   --uninstall   Remove TELYX completely (asks for confirmation)
   --status      Show the installed version and service state
   --check       Check the panel and its HTTPS front end
