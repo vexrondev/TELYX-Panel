@@ -29,7 +29,7 @@ import (
 )
 
 const (
-	Version      = "3.3.5"
+	Version      = "3.3.6"
 	maxUsers     = 512
 	maxSponsors  = 256
 	maxEvents    = 1000
@@ -117,26 +117,29 @@ type lease struct {
 }
 
 type Store struct {
-	api        http.Handler
-	mu         sync.Mutex
-	state      database
-	directory  string
-	lock       *os.File
-	publicHost string
-	publicPort int
-	version    string
-	started    time.Time
-	online     bool
-	dirty      bool
-	active     map[int64]map[*lease]struct{}
-	done       chan struct{}
-	stop       chan struct{}
-	closeOnce  sync.Once
-	closeErr   error
-	closed     bool
-	lastSave   error
-	inbounds   inboundRuntime
-	relay      *core.Relay
+	api           http.Handler
+	mu            sync.Mutex
+	state         database
+	directory     string
+	lock          *os.File
+	publicHost    string
+	publicPort    int
+	version       string
+	started       time.Time
+	online        bool
+	dirty         bool
+	active        map[int64]map[*lease]struct{}
+	done          chan struct{}
+	stop          chan struct{}
+	closeOnce     sync.Once
+	closeErr      error
+	closed        bool
+	lastSave      error
+	inbounds      inboundRuntime
+	metrics       *hostMonitor
+	relay         *core.Relay
+	middleIP      netip.Addr
+	sponsorRoutes map[string]sponsorObservation
 }
 
 func Open(stateDir, publicHost string, publicPort int) (*Store, error) {
@@ -167,8 +170,10 @@ func Open(stateDir, publicHost string, publicPort int) (*Store, error) {
 		lock.Close()
 		return nil, err
 	}
+	s.metrics = newHostMonitor(stateDir)
 	s.api = s.routes()
 	go s.flushRegularly()
+	go s.metrics.run(s.stop)
 	return s, nil
 }
 
@@ -271,6 +276,7 @@ func (s *Store) Close() error {
 	s.closeOnce.Do(func() {
 		close(s.stop)
 		<-s.done
+		<-s.metrics.done
 		s.mu.Lock()
 		s.closed = true
 		for id := range s.inbounds.running {
@@ -290,6 +296,13 @@ func (s *Store) SetBuildVersion(version string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.version = version
+}
+
+// SetMiddleProxyPublicIP supplies the public egress IP when a NAT separates it from the listener.
+func (s *Store) SetMiddleProxyPublicIP(address netip.Addr) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.middleIP = address.Unmap()
 }
 
 func (s *Store) SetProxyOnline(online bool) {
@@ -378,7 +391,7 @@ func (s *Store) admit(credential core.Credential, source netip.Addr, id string, 
 	usage.LastSeen = now.UnixMilli()
 	s.state.Usage[account.ID] = usage
 	s.dirty = true
-	return &core.Session{
+	session := &core.Session{
 		Context: ctx, SpeedUp: bytesPerSecond(account.SpeedUp), SpeedDown: bytesPerSecond(account.SpeedDown),
 		Charge: func(up, down int64) bool {
 			return s.charge(account.ID, item, up, down)
@@ -392,7 +405,9 @@ func (s *Store) admit(credential core.Credential, source netip.Addr, id string, 
 			}
 			s.mu.Unlock()
 		},
-	}, nil
+	}
+	s.setSessionSponsor(session, account, id)
+	return session, nil
 }
 
 func (s *Store) charge(id int64, item *lease, up, down int64) bool {
@@ -536,7 +551,7 @@ type engineView struct {
 
 type snapshot struct {
 	Users    []accountView `json:"users"`
-	Sponsors []sponsor     `json:"sponsors"`
+	Sponsors []sponsorView `json:"sponsors"`
 	Settings settingsView  `json:"settings"`
 	Traffic  []trafficView `json:"traffic"`
 	Events   []event       `json:"logs"`
@@ -549,7 +564,7 @@ func (s *Store) snapshot() snapshot {
 	now := time.Now()
 	r := snapshot{
 		Users:    make([]accountView, 0, len(s.state.Users)),
-		Sponsors: append([]sponsor{}, s.state.Sponsors...),
+		Sponsors: s.sponsorViewsLocked(),
 		Settings: settingsView{settings: s.state.Settings, PublicHost: s.publicHost, PublicPort: s.publicPort},
 		Traffic:  make([]trafficView, 0, len(s.state.Traffic)),
 		Events:   []event{},

@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/netip"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -38,11 +39,14 @@ type Accounts interface {
 // second, with zero meaning unlimited. Charge must be safe for concurrent calls.
 // Returning false stops transfer before the charged bytes are sent.
 type Session struct {
-	Context   context.Context
-	SpeedUp   int64
-	SpeedDown int64
-	Charge    func(up, down int64) bool
-	Release   func()
+	Context         context.Context
+	SpeedUp         int64
+	SpeedDown       int64
+	Charge          func(up, down int64) bool
+	Release         func()
+	SponsorTag      *[16]byte
+	SponsorPublicIP netip.Addr
+	SponsorRoute    func(string)
 }
 
 // Relay shares connection limits and replay detection across listeners.
@@ -50,6 +54,8 @@ type Relay struct {
 	connections chan struct{}
 	handshakes  chan struct{}
 	recent      *replayCache
+	middle      middleConfig
+	taggedBytes atomic.Int64
 }
 
 func NewRelay() *Relay {
@@ -131,7 +137,7 @@ func (r *Relay) serve(ctx context.Context, ln net.Listener, accounts Accounts, d
 			if session.Release != nil {
 				defer session.Release()
 			}
-			relay(ctx, client, session, dc, send, receive, dialDC)
+			r.relay(ctx, client, session, dc, send, receive, dialDC)
 		}()
 	}
 }
@@ -161,7 +167,7 @@ func authenticate(client net.Conn, accounts Accounts, recent *replayCache) (Cred
 	return Credential{}, 0, nil, nil, false
 }
 
-func relay(ctx context.Context, client net.Conn, session *Session, dc int16, clientSend, clientReceive cipher.Stream, dialDC func(context.Context, int16) (net.Conn, error)) {
+func (r *Relay) relay(ctx context.Context, client net.Conn, session *Session, dc int16, clientSend, clientReceive cipher.Stream, dialDC func(context.Context, int16) (net.Conn, error)) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	if session.Context != nil {
@@ -171,9 +177,20 @@ func relay(ctx context.Context, client net.Conn, session *Session, dc int16, cli
 		stopSession := context.AfterFunc(session.Context, cancel)
 		defer stopSession()
 	}
+	if session.SponsorTag != nil {
+		if r.relaySponsored(ctx, client, session, dc, clientSend, clientReceive) {
+			return
+		}
+		if ctx.Err() != nil {
+			return
+		}
+	}
 
 	upstream, err := dialDC(ctx, dc)
 	if err != nil {
+		if session.SponsorTag != nil && ctx.Err() == nil {
+			session.reportSponsorRoute("unavailable")
+		}
 		return
 	}
 	defer upstream.Close()
@@ -185,11 +202,20 @@ func relay(ctx context.Context, client net.Conn, session *Session, dc int16, cli
 	defer stopRelay()
 
 	if err := upstream.SetWriteDeadline(time.Now().Add(handshakeTimeout)); err != nil {
+		if session.SponsorTag != nil && ctx.Err() == nil {
+			session.reportSponsorRoute("unavailable")
+		}
 		return
 	}
 	upstreamSend, upstreamReceive, err := writeHandshake(upstream, dc, nil)
 	if err != nil || upstream.SetWriteDeadline(time.Time{}) != nil {
+		if session.SponsorTag != nil && ctx.Err() == nil {
+			session.reportSponsorRoute("unavailable")
+		}
 		return
+	}
+	if session.SponsorTag != nil {
+		session.reportSponsorRoute("fallback")
 	}
 
 	done := make(chan error, 2)

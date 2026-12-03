@@ -206,6 +206,13 @@ func serve(ctx context.Context, args []string) (result error) {
 		return fmt.Errorf("load TELYX management state: %w", err)
 	}
 	store.SetBuildVersion(version)
+	if advertised := strings.TrimSpace(os.Getenv("TELYX_MIDDLE_PUBLIC_IP")); advertised != "" {
+		if address, err := netip.ParseAddr(advertised); err == nil && address.Zone() == "" && address.IsGlobalUnicast() && !address.IsPrivate() {
+			store.SetMiddleProxyPublicIP(address)
+		} else {
+			log.Print("Ignoring invalid TELYX_MIDDLE_PUBLIC_IP; direct MTProto remains available")
+		}
+	}
 	defer func() { result = errors.Join(result, store.Close()) }()
 	panelHandler, err := panel.New(panel.Config{StateDir: *stateDir, Assets: web.Assets(), API: store, SessionTTL: store.SessionTTL})
 	if err != nil {

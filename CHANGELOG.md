@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.3.6
+
+- Groups account settings, credentials and Telegram links into tabs in the user editor.
+- Keeps the sign-in and panel layouts in the same order in English and Persian. Uses a shared TELYX mark and shows search in Users, Inbounds and the Activity Log.
+- Samples server metrics continuously and restores recent dashboard history on reload, sign-in or restart.
+- Routes assigned sponsor tags through Telegram's Middle Proxy and keeps a direct route available if the tagged connection cannot be established.
+
 ## 3.3.5
 
 - Keeps the dashboard focused on live server monitoring. Traffic, user status, and activity remain available on their own pages.

@@ -98,8 +98,7 @@ binaries are ignored by Git.
 
 ## Proxy and panel behavior
 
-- TELYX uses the `dd` padded-intermediate MTProto transport and relays to
-  built-in Telegram data center addresses. Client links and QR codes use the
+- TELYX uses the `dd` padded-intermediate MTProto transport. Client links and QR codes use the
   configured public endpoint. A password for the administration panel is
   independent of each proxy account secret.
 - The panel manages account expiry, traffic quota, periodic quota reset,
@@ -107,9 +106,23 @@ binaries are ignored by Git.
   secret rotation, and bulk actions. Traffic and quota counters use decimal
   GB. Reset periods and traffic history use UTC. Traffic is checkpointed
   every five seconds and saved on a graceful shutdown.
-- Sponsor settings record local channel metadata. Telegram advertisement
-  propagation, Fake TLS, and the previous engine's advanced management API
-  are outside this Go version. The Telegram bot screen verifies bot
+- Sponsor setup uses a 32-character tag issued by `@MTProxybot` for the public
+  proxy endpoint and its promotion channel. Keep the existing padded `dd` client link.
+  New connections for an account with an assigned or default sponsor send that
+  tag to Telegram's Middle Proxy. Other accounts use the direct Telegram route.
+  If the Middle Proxy setup fails or times out before a client packet is sent,
+  the connection uses direct routing without a sponsor. Requests already sent
+  to Telegram are not replayed. A routed status means Telegram's Middle Proxy
+  answered a tagged connection. Channel visibility is decided by Telegram and
+  should be checked with a client account that is not already subscribed.
+- The sponsor route uses the public endpoints returned by `core.telegram.org`.
+  Access to its HTTPS configuration and the Middle Proxy TCP ports is needed to
+  refresh and route successfully. If the relay uses NAT, the configured public
+  host is used when it is a literal IP. For a hostname behind NAT, set
+  `TELYX_MIDDLE_PUBLIC_IP` to the relay's public egress IP in the service
+  environment. The Middle Proxy handshake also requires NAT to preserve the
+  outbound TCP source port and the server clock to be accurate.
+- The Telegram bot screen verifies bot
   credentials and can send a requested test message. It does not run a
   background bot or store the bot token.
 - A separate 2FA option is not implemented. Keep administrative access behind

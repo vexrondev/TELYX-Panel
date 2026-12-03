@@ -457,7 +457,7 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			s.asset(w, r, "login.html")
 		}
 		return
-	case "/vendor/panel-fonts.css", "/vendor/fonts/inter-latin.woff2",
+	case "/vendor/telyx-mark.png", "/vendor/panel-fonts.css", "/vendor/fonts/inter-latin.woff2",
 		"/vendor/fonts/vazirmatn-arabic.woff2", "/vendor/fonts/vazirmatn-latin.woff2":
 		if allowed(w, r, http.MethodGet, http.MethodHead) {
 			s.asset(w, r, strings.TrimPrefix(r.URL.Path, "/"))

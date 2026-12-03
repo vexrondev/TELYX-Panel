@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>TELYX Panel</title>
 <link rel="stylesheet" href="/vendor/panel-fonts.css" />
+<link rel="icon" type="image/png" href="/vendor/telyx-mark.png" />
 <style>
   :root {
     --bg: #f4f6fa; --surface: #ffffff; --surface-2: #f6f8fb; --border: #dce4ee;
@@ -39,6 +40,7 @@
   .local-date { font-variant-numeric: tabular-nums; }
   .num { font-family: var(--font-en); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
   .ltr { direction: ltr; unicode-bidi: isolate; font-family: var(--font-en); }
+  [data-t], #pageTitle, #pageSub { unicode-bidi: plaintext; }
   .muted { color: var(--muted); }
   .small { font-size: 12px; }
   .spacer { flex: 1; }
@@ -57,8 +59,6 @@
     display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 20px;
     box-shadow: 0 8px 22px rgba(15,157,138,.35);
   }
-  .logo.logo-mark { background: radial-gradient(circle at 30% 20%, rgba(139,92,246,.35), transparent 60%), #0f1a2e; border: 1px solid rgba(139,92,246,.35); box-shadow: 0 8px 24px rgba(124,58,237,.28), inset 0 1px 0 rgba(255,255,255,.06); }
-  .logo-img { width: 30px; height: 30px; object-fit: contain; display: block; }
   .brand h1 { margin: 0; font-size: 18px; color: #fff; letter-spacing: .3px; }
   #sidebar .theme-btn { margin-inline-start: auto; width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.1); color: #dfe6f5; flex: none; }
   #sidebar .theme-btn:hover { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.2); }
@@ -187,7 +187,9 @@
   .users-sponsors[open] .sponsor-chevron { transform: rotate(180deg); }
   .users-sponsors .sponsor-content { padding: 16px; }
   .users-sponsors .sponsor-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-  .users-sponsors .sponsor-actions button { min-height: 36px; }
+  .users-sponsors .sponsor-actions .btn { min-height: 36px; text-decoration: none; }
+  .sponsor-routing { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 6px; }
+  .sponsor-routing .pill { font-size: 11px; }
   .users-sponsors .sponsor-count { color: var(--muted); font-size: 12px; }
   .user-sponsor-controls { display: flex; gap: 8px; flex-wrap: wrap; }
   .user-sponsor-controls .select { flex: 1 1 180px; }
@@ -349,8 +351,7 @@
   .server .meta > div { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
   .server .meta b { display: block; font-size: 15px; }
 
-  .toast-wrap { position: fixed; bottom: 22px; inset-inline-start: 50%; transform: translateX(50%); z-index: 90; display: grid; gap: 8px; }
-  body[dir="ltr"] .toast-wrap { transform: translateX(-50%); }
+  .toast-wrap { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 90; display: grid; gap: 8px; pointer-events: none; }
   .toast {
     background: var(--side); color: #fff; padding: 12px 18px; border-radius: 12px; box-shadow: 0 14px 34px rgba(0,0,0,.3);
     font-size: 13px; display: flex; align-items: center; gap: 10px; min-width: 260px; animation: rise .3s ease; transition: opacity .3s;
@@ -466,7 +467,7 @@ body.dark{--bg:#0b1220;--surface:#131e30;--surface-2:#19263a;--border:#293a50;--
 body{background-image:radial-gradient(ellipse at 85% 0%,#14b8a60c,transparent 45%),radial-gradient(ellipse at 0% 100%,#6479ce0d,transparent 50%);font-family:var(--font-fa);-webkit-font-smoothing:antialiased}
 body[lang=en],html[lang=en] body{font-family:var(--font-en)}
 #sidebar{background:radial-gradient(ellipse at 0% 0%,#1d3854 0%,transparent 55%),linear-gradient(165deg,#111e33 0%,#0a1426 100%);border-inline-end:1px solid #ffffff0d;box-shadow:4px 0 28px #10213b15}
-.brand{border-color:#ffffff15}.brand h1{font-size:21px;font-weight:800;letter-spacing:1.6px}.brand small{color:#aebed3}.logo.logo-mark{background:linear-gradient(145deg,#25445e,#122237);border:1px solid #ffffff22;box-shadow:0 4px 18px #0003}.nav-label{color:#8396b0;letter-spacing:.7px;font-weight:600}.nav-item{border:1px solid transparent;font-weight:500;min-height:44px}.nav-item:hover{background:#ffffff09;border-color:#ffffff0b}.nav-item.active,body[dir=ltr] .nav-item.active{background:linear-gradient(110deg,#0b8d8a,#126174);border-color:#5ce8d34a;box-shadow:0 5px 16px #00a99a25,inset 0 1px 0 #ffffff20;color:#fff}.nav-item.active svg{filter:drop-shadow(0 0 5px #80f5e766)}.nav-count{background:#ffffff12}.side-foot{background:#ffffff06;border-color:#ffffff15;box-shadow:inset 0 1px 0 #ffffff08}.logout-btn,.ver-link{border-radius:11px}
+.brand{border-color:#ffffff15}.brand h1{font-size:21px;font-weight:800;letter-spacing:1.6px}.brand small{color:#aebed3}.nav-label{color:#8396b0;letter-spacing:.7px;font-weight:600}.nav-item{border:1px solid transparent;font-weight:500;min-height:44px}.nav-item:hover{background:#ffffff09;border-color:#ffffff0b}.nav-item.active,body[dir=ltr] .nav-item.active{background:linear-gradient(110deg,#0b8d8a,#126174);border-color:#5ce8d34a;box-shadow:0 5px 16px #00a99a25,inset 0 1px 0 #ffffff20;color:#fff}.nav-item.active svg{filter:drop-shadow(0 0 5px #80f5e766)}.nav-count{background:#ffffff12}.side-foot{background:#ffffff06;border-color:#ffffff15;box-shadow:inset 0 1px 0 #ffffff08}.logout-btn,.ver-link{border-radius:11px}
 .topbar{padding-block-end:17px;border-bottom:1px solid var(--border)}.topbar h2{font-size:25px;font-weight:800;letter-spacing:-.4px}.topbar p{font-size:13px}.search{border-radius:12px;box-shadow:0 2px 6px #15213a06}.btn{border-radius:11px;box-shadow:0 2px 4px #14213a06}.btn-primary{background:linear-gradient(125deg,#078a86,#086b87);color:white;box-shadow:0 5px 14px #087f8330}.btn-primary:hover{background:linear-gradient(125deg,#0ba99c,#087b98);box-shadow:0 7px 18px #087f8340}.btn-sm,.btn-icon{border-radius:9px}.btn-danger{box-shadow:none}.btn:disabled{box-shadow:none}
 .card{border:1px solid var(--border);box-shadow:var(--shadow);background:var(--surface)}.card h3{font-size:16px;font-weight:750}.card-head{padding-bottom:10px;border-bottom:1px solid var(--border)}.kpi{overflow:hidden;background:linear-gradient(145deg,var(--surface),var(--surface-2));min-height:116px}.kpi .lbl{font-weight:600;padding-inline-end:43px}.kpi .val{font-size:29px;font-weight:800;letter-spacing:-.8px}.kpi .ic{border-radius:13px;box-shadow:inset 0 1px 0 #ffffff32}.kpi:nth-child(2) .ic{background:#6479de18;color:#7185e5}.kpi:nth-child(3) .ic{background:#df9d3020;color:var(--warn)}.kpi:nth-child(4) .ic{background:#0fa8af19;color:var(--accent)}.kpi:nth-child(5) .ic{background:#9b75e51a;color:#9b75e5}.kpi::after{height:2px;opacity:.65}.kpi:hover{box-shadow:0 12px 30px #087f8319}.seg{border-radius:10px}.seg button.on{background:var(--accent);color:white;box-shadow:0 2px 6px #087f8328}body.dark .seg button.on{color:#092123}.chart{filter:drop-shadow(0 3px 4px #087f8309)}.chart text{font-size:11px}.legend-h i{border-radius:50%}.ico{border-radius:10px}
 .table-card{padding:0}.table-card .card-head{padding:17px 20px;margin:0}.table-wrap th{background:var(--surface-2);color:var(--muted);font-weight:700;letter-spacing:.1px}.table-wrap td{border-bottom-color:var(--border)}.table-wrap tbody tr:nth-child(even){background:color-mix(in srgb,var(--surface-2) 45%,var(--surface))}.table-wrap tbody tr:hover{background:var(--accent-soft)}.avatar{border-radius:11px;box-shadow:inset 0 0 0 1px #ffffff30}.pill{font-weight:650;padding:4px 10px}.bar{height:7px;background:var(--border)}.bar.lg{height:10px}.bar>span{box-shadow:inset 0 1px 0 #ffffff35}.switch .track{box-shadow:inset 0 1px 3px #0001}.switch input:checked+.track{background:linear-gradient(100deg,#078a86,#10b9ad)}.chip{border-radius:9px;padding:8px 13px;transition:background .18s,border-color .18s}.chip:hover{border-color:var(--accent)}.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}.bulkbar{background:var(--accent-soft);border-color:var(--accent)}
@@ -488,14 +489,13 @@ body[lang=en],html[lang=en] body{font-family:var(--font-en)}
 }
 .mon-overview {
   display: grid;
-  grid-template-columns: 1.05fr minmax(0, 1fr) 1fr 1.12fr;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.12fr);
   margin-bottom: 16px;
   padding: 18px 10px;
 }
 .mon-overview-cell {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 12px;
   min-width: 0;
   padding: 6px 12px;
@@ -523,6 +523,7 @@ body[lang=en],html[lang=en] body{font-family:var(--font-en)}
   flex: none;
   width: 40px;
   height: 40px;
+  margin-inline-start: auto;
   padding: 0;
   border: 1px solid var(--border);
   border-radius: 9px;
@@ -566,7 +567,7 @@ body.dark .mon-rx { color: #73b9fa; }
 }
 @media (max-width: 980px) {
   .mon-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 7px; }
-  .mon-overview-cell { justify-content: flex-start; padding: 10px; }
+  .mon-overview-cell { padding: 10px; }
   .mon-overview-cell:nth-child(2) { border-inline-end: 0; }
   .mon-overview-cell:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
 }
@@ -577,7 +578,7 @@ body.dark .mon-rx { color: #73b9fa; }
   .mon-status-icon { width: 30px; height: 30px; }
   .mon-status-icon svg { width: 16px; height: 16px; }
   .mon-overview-cell strong { font-size: 13px; }
-  .mon-btn { width: 40px; height: 44px; margin-inline-start: auto; }
+  .mon-btn { height: 44px; }
   .mon-tile { padding: 15px; }
   .mon-network { gap: 8px; }
   .mon-network strong { font-size: 16px; }
@@ -597,6 +598,7 @@ body.dark .mon-rx { color: #73b9fa; }
 #serverGrid .bot-note{align-items:flex-start;gap:12px;text-align:start}
 #serverGrid .bot-guide-content{min-width:0;flex:1;line-height:1.9;text-align:start}
 #serverGrid .bot-guide-content b{display:block;font-size:15px;margin-bottom:8px}
+#serverGrid .bot-guide-content b,#serverGrid .bot-guide-steps li,#serverGrid .bot-guide-hint{unicode-bidi:plaintext}
 #serverGrid .bot-guide-steps{margin:0 0 12px;padding-inline-start:22px;color:var(--text);font-size:13px;text-align:start}
 #serverGrid .bot-guide-steps li{padding-inline-start:3px;margin:0 0 7px;overflow-wrap:break-word}
 #serverGrid .bot-guide-steps li::marker{color:var(--accent);font-weight:700}
@@ -618,6 +620,74 @@ body.dark .mon-rx { color: #73b9fa; }
 .expiry-number{position:relative;display:flex;align-items:center;gap:8px}
 .expiry-number .input{flex:1;min-width:0}
 .expiry-number>span{padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--muted);font-size:12px;white-space:nowrap}
+
+/* Add and edit user dialog */
+#userOverlay { direction: ltr; }
+#userOverlay .user-modal {
+  width: min(660px, 100%);
+  height: min(650px, calc(100vh - 40px));
+  height: min(650px, calc(100dvh - 40px));
+  max-height: none;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 17px;
+  text-align: left;
+}
+#userOverlay .modal-head, #userOverlay .modal-foot { flex: none; padding: 14px 19px; border-radius: 0; }
+#userOverlay .modal-head h3 { font-size: 19px; line-height: 1.4; text-align: left; }
+#userOverlay .modal-foot { justify-content: space-between; gap: 8px; }
+.user-modal-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
+.user-modal-icon svg { width: 21px; height: 21px; }
+.user-modal-close { margin-left: auto; flex: none; width: 40px; height: 40px; }
+.user-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: none; gap: 6px; padding: 7px 19px 0; border-bottom: 1px solid var(--border); }
+.user-tabs button { display: flex; justify-content: center; align-items: center; gap: 7px; min-height: 43px; padding: 5px 3px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
+.user-tabs button:hover, .user-tabs button[aria-selected="true"] { color: var(--accent); }
+.user-tabs button[aria-selected="true"] { border-bottom-color: var(--accent); background: var(--accent-soft); border-radius: 8px 8px 0 0; }
+.user-tabs button:focus-visible { outline-offset: -3px; }
+.user-tabs svg { width: 17px; height: 17px; flex: none; }
+#userForm { display: block; flex: 1; min-height: 0; padding: 14px 19px; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.user-tab-panel { display: grid; align-content: start; gap: 11px; }
+.user-form-group { display: grid; gap: 11px; min-width: 0; padding: 12px 13px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+.user-form-group h4 { margin: 0; color: var(--text); font-size: 13px; font-weight: 750; text-align: left; }
+.user-form-group p { margin: 0; }
+.user-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 10px 12px; }
+.user-field-grid .full { grid-column: 1 / -1; }
+#userForm .field { min-width: 0; }
+#userForm label:not(.check-row), #userForm .hint, #userForm .err { text-align: left; }
+#userForm .input, #userForm .select, #userForm .textarea { min-width: 0; background: var(--surface); }
+#userForm .textarea.invalid { border-color: var(--danger); }
+#userForm .textarea { min-height: 58px; }
+#userForm .err:empty { display: none; }
+#userForm .user-field-label { color: var(--muted); font-size: 12px; font-weight: 600; }
+.user-form-inline { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.user-form-inline :is(.input, .select, .user-technical) { flex: 1; min-width: 0; }
+.user-form-inline :is(.btn, .check-row) { flex: none; }
+.user-form-inline .btn { padding-inline: 9px; }
+.user-form-inline .check-row { font-size: 12px; }
+.user-enabled-field { align-self: center; }
+.user-enabled { display: flex; width: fit-content; align-items: center; gap: 8px; min-height: 40px; padding: 5px 9px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--text); cursor: pointer; font-size: 12px; }
+.user-enabled .track { box-shadow: inset 0 0 0 1px var(--border); }
+.user-technical { display: block; max-width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); overflow-wrap: anywhere; font: 12px/1.6 var(--font-en); text-align: left; white-space: normal; }
+.user-link-actions { flex-wrap: wrap; margin-top: 4px; }
+.user-bot-link { justify-self: start; color: var(--accent); font-size: 12px; }
+@media (max-width: 540px) {
+  #userOverlay { padding: 8px; }
+  #userOverlay .user-modal { height: calc(100vh - 16px); height: calc(100dvh - 16px); }
+  #userOverlay .modal-head, #userOverlay .modal-foot { padding: 9px 12px; }
+  #userOverlay .modal-foot .btn, .user-modal-close { min-height: 44px; }
+  .user-modal-close { width: 44px; }
+  .user-tabs { gap: 3px; padding-inline: 10px; }
+  .user-tabs button { gap: 5px; }
+  .user-tabs svg { width: 15px; height: 15px; }
+  #userForm { padding: 10px 11px; }
+  #userForm :is(.input, .select, .textarea) { min-height: 44px; font-size: 16px; }
+  .user-field-grid { grid-template-columns: minmax(0, 1fr); }
+  .user-limits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .user-secret-row, .user-registration .user-form-inline { flex-wrap: wrap; }
+  .user-secret-row .input, .user-registration .user-technical { flex-basis: 100%; }
+  #userForm .user-form-inline .btn { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { #userOverlay, #userOverlay .modal { transition: none; } }
 </style>
 <style>
 </style>
@@ -656,11 +726,10 @@ body.dark .mon-rx { color: #73b9fa; }
 body { background-image: none; transition: none; }
 aside#sidebar { padding: 20px 16px; gap: 12px; background: var(--side); border-inline-end: 1px solid #253142; }
 #sidebar .brand { gap: 7px; padding: 4px 0 16px; }
-#sidebar .brand > div:nth-child(2) { min-width: 0; }
+#sidebar .brand > div { min-width: 0; }
 #sidebar .brand h1 { font-size: 17px; letter-spacing: -.3px; overflow-wrap: anywhere; }
 #sidebar .brand small, #sidebar .nav-label, #sidebar .nav-count { display: none; }
-#sidebar .brand .logo-mark { width: 34px; height: 36px; border: 0; background: none; box-shadow: none; }
-#sidebar .brand .logo-img { width: 34px; height: 34px; }
+#sidebar .brand .logo-mark { display: block; width: 36px; height: 36px; flex: none; }
 #sidebar .nav-item { min-height: 45px; padding: 10px 13px; border-radius: 10px; box-shadow: none; }
 #sidebar .nav-item.active { color: #fff; background: #116b60; box-shadow: none; }
 #sidebar .side-foot { padding: 8px 6px; background: none; border: 0; }
@@ -792,16 +861,14 @@ body.dark .btn-primary { color: #071612; }
 }
 </style>
 </head>
-<body class="dark">
+<body class="dark" dir="ltr">
 
 <div class="app">
 
   <!-- ============ SIDEBAR ============ -->
   <aside id="sidebar" aria-label="Main navigation" data-aria-t="menu.nav">
     <div class="brand">
-      <div class="logo logo-mark" aria-label="TELYX">
-        <svg class="logo-img" viewBox="0 0 48 48" aria-hidden="true"><path fill="#13d5ba" d="M4 5h40l-8 12H30v20l-7 7-7-7V17h-5z"/></svg>
-      </div>
+      <img class="logo-mark" src="/vendor/telyx-mark.png" width="36" height="36" alt="" />
       <div>
         <h1>TELYX Panel</h1>
         <small data-t="brand.sub"></small>
@@ -891,7 +958,7 @@ body.dark .btn-primary { color: #071612; }
         <p id="pageSub"></p>
       </div>
       <div class="spacer"></div>
-      <label class="search">
+      <label class="search" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         <input id="search" type="search" autocomplete="off" dir="auto" />
       </label>
@@ -981,8 +1048,10 @@ body.dark .btn-primary { color: #071612; }
           <div class="sponsor-actions">
             <button type="button" class="btn btn-primary" data-act="new-sponsor" data-t="btn.newSponsor"></button>
             <button type="button" class="btn" id="clearDefaultSponsor" data-act="clear-default" data-t="sp.clearDefault" hidden></button>
+            <a class="btn" href="https://t.me/MTProxybot" target="_blank" rel="noopener noreferrer" data-t="sp.openBot"></a>
           </div>
           <p class="hint" data-t="sp.explain"></p>
+          <p class="hint" data-t="sp.connectionHint"></p>
           <div class="table-wrap"><table id="sponsorTable"></table></div>
         </div>
       </details>
@@ -1075,47 +1144,77 @@ body.dark .btn-primary { color: #071612; }
 </div>
 
 <!-- ============ USER FORM MODAL ============ -->
-<div class="overlay" id="userOverlay" role="dialog" aria-modal="true" aria-labelledby="userTitle">
-  <div class="modal">
-    <div class="modal-head">
-      <div class="logo" style="width:36px;height:36px;font-size:16px">+</div>
-      <h3 id="userTitle"></h3>
-      <div class="spacer"></div>
-      <button class="btn btn-icon" data-act="close" aria-label="Close" data-aria-t="btn.close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div class="overlay" id="userOverlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="userTitle" dir="ltr">
+  <div class="modal user-modal">
+    <header class="modal-head">
+      <span class="user-modal-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 4.2 2.3M18 11v8m-4-4h8"/></svg></span>
+      <h3 id="userTitle" tabindex="-1" dir="auto"></h3>
+      <button type="button" class="btn btn-icon user-modal-close" data-act="close" aria-label="Close" data-aria-t="btn.close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="user-tabs" role="tablist" aria-labelledby="userTitle">
+      <button type="button" id="userBasicsTab" data-user-tab="basics" role="tab" aria-selected="true" aria-controls="userBasics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 4v4m6 2v4m-5 2v4"/></svg><span dir="auto" data-t="m.tab.basics"></span></button>
+      <button type="button" id="userCredentialsTab" data-user-tab="credentials" role="tab" aria-selected="false" aria-controls="userCredentials" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 7-7 3 3-2 2m-5-1 2 2"/></svg><span dir="auto" data-t="m.tab.credentials"></span></button>
+      <button type="button" id="userLinksTab" data-user-tab="links" role="tab" aria-selected="false" aria-controls="userLinks" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m9 15 6-6m-7 3-3 3a3 3 0 0 0 4 4l3-3m0-8 3-3a3 3 0 0 1 4 4l-3 3"/></svg><span dir="auto" data-t="m.tab.links"></span></button>
     </div>
     <form class="modal-body" id="userForm" method="post" novalidate>
-      <div class="section-title" data-t="m.sec.id"></div>
-      <div class="grid-form">
-        <div class="field full"><label data-t="m.name"></label><input class="input ltr-input" name="name" maxlength="64" autocomplete="off" /><div class="err" data-err="name"></div><div class="hint" data-t="m.name.hint"></div></div>
-        <div class="field full"><label data-t="m.secret"></label>
-          <div class="input-row"><input class="input ltr-input mono" name="secret" maxlength="32" autocomplete="off" spellcheck="false" /><button type="button" class="btn btn-sm" data-act="regen-secret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><span data-t="btn.regen"></span></button></div>
-          <div class="err" data-err="secret"></div><div class="hint" data-t="m.secret.hint"></div></div>
-        <div class="field full"><label data-t="m.note"></label><textarea class="textarea" name="note" maxlength="200" dir="auto"></textarea><div class="err" data-err="note"></div></div>
+      <div id="userBasics" class="user-tab-panel" role="tabpanel" aria-labelledby="userBasicsTab" data-user-panel="basics">
+        <section class="user-form-group" aria-labelledby="userIdentityHeading">
+          <h4 id="userIdentityHeading" dir="auto" data-t="m.sec.id"></h4>
+          <div class="user-field-grid">
+            <div class="field"><label for="userName" dir="auto" data-t="m.name"></label><input id="userName" class="input ltr-input" name="name" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="userNameHint userNameError" required /><div class="hint" id="userNameHint" dir="auto" data-t="m.name.hint"></div><div class="err" id="userNameError" dir="auto" data-err="name"></div></div>
+            <div class="user-enabled-field"><label class="user-enabled" for="userEnabled"><span class="switch" dir="ltr"><input id="userEnabled" type="checkbox" role="switch" name="enabled" /><span class="track" aria-hidden="true"></span></span><span dir="auto" data-t="m.enabled"></span></label></div>
+            <div class="field full"><label for="userNote" dir="auto" data-t="m.note"></label><textarea id="userNote" class="textarea" name="note" maxlength="4000" dir="auto" rows="2" aria-describedby="userNoteError"></textarea><div class="err" id="userNoteError" dir="auto" data-err="note"></div></div>
+          </div>
+        </section>
+        <section class="user-form-group" aria-labelledby="userQuotaHeading">
+          <h4 id="userQuotaHeading" dir="auto" data-t="m.sec.quota"></h4>
+          <div class="user-field-grid">
+            <div class="field"><label for="userQuota" dir="auto" data-t="m.quota"></label><div class="user-form-inline"><input id="userQuota" class="input ltr-input" type="number" min="0.000000001" max="1000000" step="any" inputmode="decimal" name="quota" aria-describedby="userQuotaError" /><label class="check-row"><input type="checkbox" class="checkbox" name="unlimited" /><span dir="auto" data-t="m.unlimited"></span></label></div><div class="err" id="userQuotaError" dir="auto" data-err="quota"></div></div>
+            <div class="field"><label for="userPeriod" dir="auto" data-t="m.period"></label><select id="userPeriod" class="select" name="period" aria-describedby="userPeriodError"><option value="none" data-t="p.none"></option><option value="daily" data-t="p.daily"></option><option value="weekly" data-t="p.weekly"></option><option value="monthly" data-t="p.monthly"></option></select><div class="err" id="userPeriodError" dir="auto" data-err="period"></div></div>
+            <div class="field full"><div class="expiry-heading"><label id="userExpiryLabel" for="userExpiry" dir="auto" data-t="m.expiry"></label><label class="expiry-mode"><span class="switch" dir="ltr"><input type="checkbox" name="expiryMode" aria-labelledby="expiryModeLabel" /><span class="track" aria-hidden="true"></span></span><span id="expiryModeLabel" dir="auto" data-t="m.daysMode"></span></label></div><input id="userExpiry" class="input ltr-input" type="date" name="expiry" aria-describedby="userExpiryError" /><div class="expiry-days" id="expiryDaysWrap" hidden><div class="expiry-number"><input id="userExpiryDays" class="input ltr-input" type="number" min="1" max="36500" step="1" inputmode="numeric" name="expiryDays" value="30" aria-describedby="userDaysHint userExpiryDaysError" /><span dir="auto" data-t="m.daysUnit"></span></div><div class="hint" id="userDaysHint" dir="auto" data-t="m.daysHint"></div><div class="err" id="userExpiryDaysError" dir="auto" data-err="expiryDays"></div></div><div class="err" id="userExpiryError" dir="auto" data-err="expiry"></div></div>
+          </div>
+        </section>
+        <section class="user-form-group" aria-labelledby="userLimitHeading">
+          <h4 id="userLimitHeading" dir="auto" data-t="m.sec.limits"></h4>
+          <div class="user-field-grid user-limits-grid">
+            <div class="field"><label for="userMaxIps" dir="auto" data-t="m.maxIps"></label><input id="userMaxIps" class="input ltr-input" type="number" min="0" max="4096" step="1" inputmode="numeric" name="maxIps" aria-describedby="userNoLimit userMaxIpsError" /><div class="err" id="userMaxIpsError" dir="auto" data-err="maxIps"></div></div>
+            <div class="field"><label for="userMaxTcp" dir="auto" data-t="m.maxTcp"></label><input id="userMaxTcp" class="input ltr-input" type="number" min="0" max="4096" step="1" inputmode="numeric" name="maxTcp" aria-describedby="userNoLimit userMaxTcpError" /><div class="err" id="userMaxTcpError" dir="auto" data-err="maxTcp"></div></div>
+            <div class="field"><label for="userSpeedUp" dir="auto" data-t="m.speedUp"></label><input id="userSpeedUp" class="input ltr-input" type="number" min="0" max="100000" step="any" inputmode="decimal" name="speedUp" aria-describedby="userNoLimit userSpeedUpError" /><div class="err" id="userSpeedUpError" dir="auto" data-err="speedUp"></div></div>
+            <div class="field"><label for="userSpeedDown" dir="auto" data-t="m.speedDown"></label><input id="userSpeedDown" class="input ltr-input" type="number" min="0" max="100000" step="any" inputmode="decimal" name="speedDown" aria-describedby="userNoLimit userSpeedDownError" /><div class="err" id="userSpeedDownError" dir="auto" data-err="speedDown"></div></div>
+          </div>
+          <p class="hint" id="userNoLimit" dir="auto" data-t="m.zeroUnlimited"></p>
+        </section>
       </div>
-
-      <div class="section-title" data-t="m.sec.limits"></div>
-      <div class="grid-form">
-        <div class="field"><label data-t="m.quota"></label>
-          <div class="input-row"><input class="input ltr-input" type="number" min="0" step="0.1" name="quota" /><label class="check-row"><input type="checkbox" class="checkbox" name="unlimited" /><span data-t="m.unlimited"></span></label></div>
-          <div class="err" data-err="quota"></div></div>
-        <div class="field"><label data-t="m.period"></label>
-          <select class="select" name="period"><option value="none" data-t="p.none"></option><option value="daily" data-t="p.daily"></option><option value="weekly" data-t="p.weekly"></option><option value="monthly" data-t="p.monthly"></option></select>
-          <div class="err" data-err="period"></div></div>
-        <div class="field"><div class="expiry-heading"><label data-t="m.expiry"></label><label class="expiry-mode"><span id="expiryModeLabel" data-t="m.daysMode"></span><span class="switch" dir="ltr"><input type="checkbox" name="expiryMode" aria-labelledby="expiryModeLabel" /><span class="track"></span></span></label></div><input class="input ltr-input" type="date" name="expiry" /><div class="expiry-days" id="expiryDaysWrap" hidden><div class="expiry-number"><input class="input ltr-input" type="number" min="1" max="36500" step="1" name="expiryDays" value="30" /><span data-t="m.daysUnit"></span></div><div class="hint" data-t="m.daysHint"></div><div class="err" data-err="expiryDays"></div></div><div class="err" data-err="expiry"></div></div>
-        <div class="field"><label data-t="m.maxIps"></label><input class="input ltr-input" type="number" min="0" step="1" name="maxIps" /><div class="hint" data-t="m.zeroUnlimited"></div><div class="err" data-err="maxIps"></div></div>
-        <div class="field"><label data-t="m.maxTcp"></label><input class="input ltr-input" type="number" min="0" step="1" name="maxTcp" /><div class="hint" data-t="m.zeroUnlimited"></div><div class="err" data-err="maxTcp"></div></div>
-        <div class="field"><label data-t="m.speedUp"></label><input class="input ltr-input" type="number" min="0" step="0.1" name="speedUp" /><div class="hint" data-t="m.speed.hint"></div><div class="err" data-err="speedUp"></div></div>
-        <div class="field"><label data-t="m.speedDown"></label><input class="input ltr-input" type="number" min="0" step="0.1" name="speedDown" /><div class="hint" data-t="m.speed.hint"></div><div class="err" data-err="speedDown"></div></div>
+      <div id="userCredentials" class="user-tab-panel" role="tabpanel" aria-labelledby="userCredentialsTab" data-user-panel="credentials" hidden>
+        <section class="user-form-group" aria-labelledby="userSecretHeading">
+          <h4 id="userSecretHeading" dir="auto" data-t="m.sec.secret"></h4>
+          <div class="field"><label for="userSecret" dir="auto" data-t="m.secret"></label><div class="user-form-inline user-secret-row"><input id="userSecret" class="input ltr-input mono" name="secret" maxlength="128" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="userSecretHint userSecretError" required /><button type="button" class="btn" data-act="regen-secret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><span dir="auto" data-t="btn.regen"></span></button><button type="button" class="btn" id="userCopySecret"><span dir="auto" data-t="btn.copy"></span></button></div><div class="hint" id="userSecretHint" dir="auto" data-t="m.secret.hint"></div><div class="err" id="userSecretError" dir="auto" data-err="secret"></div></div>
+        </section>
+        <section class="user-form-group" aria-labelledby="userSponsorHeading">
+          <h4 id="userSponsorHeading" dir="auto" data-t="m.sec.sponsor"></h4>
+          <div class="field"><label for="userSponsorSel" dir="auto" data-t="m.sponsor"></label><div class="user-form-inline user-sponsor-controls"><select class="select" name="sponsor" id="userSponsorSel" aria-describedby="userSponsorHint"></select><button type="button" class="btn" id="userNewSponsor" data-act="new-user-sponsor"><span dir="auto" data-t="btn.newSponsor"></span></button></div><div class="hint" id="userSponsorHint" dir="auto" data-t="m.sponsor.hint"></div></div>
+          <div class="field" id="userSponsorTagField" hidden><span class="user-field-label" dir="auto" data-t="sf.tag"></span><output class="user-technical" id="userSponsorTag" dir="ltr"></output></div>
+        </section>
+        <section class="user-form-group user-registration" aria-labelledby="userRegistrationHeading">
+          <h4 id="userRegistrationHeading" dir="auto" data-t="m.registration"></h4>
+          <p class="hint" dir="auto" data-t="m.registration.hint"></p>
+          <div class="user-form-inline"><output class="user-technical" id="userRegistrationAddress" dir="ltr">—</output><button type="button" class="btn" id="userCopyAddress" disabled><span dir="auto" data-t="m.copyAddress"></span></button></div>
+          <a class="user-bot-link" href="https://t.me/MTProxybot" target="_blank" rel="noopener noreferrer" dir="ltr">@MTProxybot ↗</a>
+        </section>
       </div>
-
-      <div class="section-title" data-t="m.sec.sponsor"></div>
-      <div class="field"><label for="userSponsorSel" data-t="m.sponsor"></label><div class="user-sponsor-controls"><select class="select" name="sponsor" id="userSponsorSel"></select><button type="button" class="btn" id="userNewSponsor" data-act="new-user-sponsor" data-t="btn.newSponsor"></button></div><div class="hint" data-t="m.sponsor.hint"></div></div>
+      <div id="userLinks" class="user-tab-panel" role="tabpanel" aria-labelledby="userLinksTab" data-user-panel="links" hidden>
+        <section class="user-form-group" aria-labelledby="userLinkHeading">
+          <h4 id="userLinkHeading" dir="auto" data-t="m.telegramLink"></h4>
+          <div class="field"><label for="userLinkEndpoint" dir="auto" data-t="m.endpoint"></label><select class="select" id="userLinkEndpoint"></select></div>
+          <p class="hint" id="userLinkNote" role="status" dir="auto"></p>
+          <div class="field" id="userLinkValue" hidden><output class="user-technical" id="userLinkAddress" dir="ltr"></output><div class="user-form-inline user-link-actions"><button type="button" class="btn" id="userCopyLink"><span dir="auto" data-t="btn.copy"></span></button><a class="btn" id="userOpenLink"><span dir="auto" data-t="m.openTelegram"></span></a></div></div>
+        </section>
+      </div>
     </form>
-    <div class="modal-foot">
-      <button class="btn" data-act="close" data-t="btn.cancel"></button>
-      <div class="spacer"></div>
-      <button class="btn btn-primary" data-act="save-user"><span data-t="btn.save"></span></button>
-    </div>
+    <footer class="modal-foot">
+      <button type="button" class="btn" data-act="close"><span dir="auto" data-t="btn.cancel"></span></button>
+      <button type="submit" form="userForm" class="btn btn-primary" id="userSave" data-act="save-user"><span dir="auto"></span></button>
+    </footer>
   </div>
 </div>
 
@@ -1125,10 +1224,10 @@ body.dark .btn-primary { color: #071612; }
     <div class="modal-head"><h3 id="sponsorTitle"></h3><div class="spacer"></div>
       <button class="btn btn-icon" data-act="close" aria-label="Close" data-aria-t="btn.close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <form class="modal-body" id="sponsorForm" method="post" novalidate>
-      <div class="field"><label data-t="sf.name"></label><input class="input" name="name" maxlength="60" dir="auto" /><div class="err" data-err="name"></div></div>
-      <div class="field"><label data-t="sf.handle"></label><input class="input ltr-input" name="handle" maxlength="40" placeholder="@channel" /><div class="err" data-err="handle"></div><div class="hint" data-t="sf.handle.hint"></div></div>
-      <div class="field"><label data-t="sf.tag"></label><input class="input ltr-input mono" name="tag" maxlength="32" spellcheck="false" autocomplete="off" /><div class="err" data-err="tag"></div><div class="hint" data-t="sf.tag.hint"></div></div>
-      <div class="field"><label data-t="sf.note"></label><input class="input" name="note" maxlength="120" dir="auto" /></div>
+      <div class="field"><label for="sponsorName" data-t="sf.name"></label><input id="sponsorName" class="input" name="name" maxlength="60" dir="auto" /><div class="err" data-err="name"></div></div>
+      <div class="field"><label for="sponsorHandle" data-t="sf.handle"></label><input id="sponsorHandle" class="input ltr-input" name="handle" maxlength="64" placeholder="@channel" aria-describedby="sponsorHandleHelp" /><div class="err" data-err="handle"></div><div id="sponsorHandleHelp" class="hint" data-t="sf.handle.hint"></div></div>
+      <div class="field"><label for="sponsorTag" data-t="sf.tag"></label><input id="sponsorTag" class="input ltr-input mono" name="tag" maxlength="128" spellcheck="false" autocomplete="off" autocapitalize="none" aria-describedby="sponsorTagHelp" /><div class="err" data-err="tag"></div><div id="sponsorTagHelp" class="hint" data-t="sf.tag.hint"></div></div>
+      <div class="field"><label for="sponsorNote" data-t="sf.note"></label><input id="sponsorNote" class="input" name="note" maxlength="120" dir="auto" /></div>
     </form>
     <div class="modal-foot">
       <button class="btn" data-act="close" data-t="btn.cancel"></button>
@@ -1238,7 +1337,7 @@ const DICT = {
     'nav.traffic': 'ترافیک', 'nav.servers': 'ربات تلگرام', 'nav.logs': 'گزارش فعالیت‌ها', 'nav.settings': 'تنظیمات',
     'pw.label': 'با فناوری', 'foot.uptime': 'مدت کارکرد پروکسی', 'foot.version': 'نسخه',
     'foot.donate': 'حمایت مالی', 'foot.docs': 'مستندات', 'foot.github': 'مشاهدهٔ پروژه در گیت‌هاب',
-    'search.ph': 'جست‌وجو…', 'theme.toggle': 'تغییر حالت نمایش',
+    'search.users': 'جست‌وجوی کاربران…', 'search.logs': 'جست‌وجوی فعالیت‌ها…', 'theme.toggle': 'تغییر حالت نمایش',
     'page.dashboard.sub': 'پایش زندهٔ منابع و مشخصات سرور',
     'mon.title': 'پایش منابع سرور', 'mon.status': 'وضعیت پایش', 'mon.host': 'نام میزبان',
     'mon.connected': 'متصل', 'mon.unavailable': 'ارتباط قطع است',
@@ -1278,7 +1377,13 @@ const DICT = {
     'users.empty': 'کاربری مطابق جست‌وجو یا فیلتر انتخاب‌شده پیدا نشد.',
     'bulk.selected': '{n} کاربر انتخاب شده‌اند', 'bulk.assign': 'انتخاب کانال حامی', 'bulk.apply': 'اعمال برای کاربران منتخب',
     'bulk.default': 'پیش‌فرض', 'bulk.none': 'بدون کانال حامی',
-    'sp.explain': 'تگ کانال را از ربات \u2066@MTProxybot\u2069 بگیرید. در این نسخه، تخصیص کانال و انتخاب پیش‌فرض فقط در پنل ثبت می‌شود.',
+    'sp.openBot': 'باز کردن ربات ثبت پروکسی',
+    'sp.explain': 'در \u2066@MTProxybot\u2069 نشانی عمومی و پورت پروکسی را همراه با رمز پایهٔ کاربر ثبت کنید. کانال را در ربات انتخاب کنید و تگ دریافتی را در پنل ذخیره و به کاربر اختصاص دهید.',
+    'sp.connectionHint': 'در تلگرام همان لینک TELYX را استفاده کنید. برای اعمال تغییرات، پروکسی را یک بار قطع و وصل کنید. اگر مسیر کانال حامی در دسترس نباشد، پنل اتصال مستقیم را امتحان می‌کند. نمایش کانال را از داخل تلگرام بررسی کنید.',
+    'sp.route.pending': 'در انتظار اتصال',
+    'sp.route.routed': 'مسیر کانال حامی برقرار',
+    'sp.route.fallback': 'اتصال مستقیم',
+    'sp.route.unavailable': 'مسیر در دسترس نیست',
     'sp.defaultBadge': 'پیش‌فرض', 'sp.empty': 'هنوز کانال حامی ثبت نشده است.', 'sp.clearDefault': 'برداشتن انتخاب پیش‌فرض',
     'sp.cannotDeleteDefault': 'ابتدا کانال دیگری را به‌عنوان پیش‌فرض انتخاب کنید یا انتخاب پیش‌فرض را بردارید.',
     'sp.confirmDelete': 'کانال «\u2068{name}\u2069» حذف شود؟ پس از حذف، تنظیم کانال برای {n} کاربر به حالت پیش‌فرض برمی‌گردد.',
@@ -1300,7 +1405,22 @@ const DICT = {
     'm.new': 'افزودن کاربر پروکسی', 'm.edit': 'ویرایش کاربر پروکسی',
     'm.sec.id': 'اطلاعات کاربر', 'm.sec.limits': 'سهمیه، اعتبار و محدودیت‌ها', 'm.sec.sponsor': 'کانال حامی',
     'm.name': 'نام کاربری', 'm.name.hint': 'حداکثر ۶۴ نویسه از حروف انگلیسی، اعداد، نقطه، خط تیره و زیرخط.',
-    'm.secret': 'رمز اتصال پروکسی (۳۲ نویسهٔ هگز)', 'm.secret.hint': 'پنل رمز اتصال را به‌صورت خودکار می‌سازد.',
+    'm.secret': 'رمز خام اتصال پروکسی', 'm.secret.hint': 'رمز خام شامل ۳۲ نویسهٔ هگز است. پیشوند dd در پیوند اتصال قرار می‌گیرد.',
+    'm.secret.rawOnly': 'رمز خام ۳۲ نویسه‌ای را بدون پیشوند dd و بدون پیوند اتصال وارد کنید.',
+    'm.tab.basics': 'تنظیمات اصلی', 'm.tab.credentials': 'اطلاعات اتصال', 'm.tab.links': 'پیوندها',
+    'm.enabled': 'مجوز اتصال فعال است', 'm.sec.quota': 'سهمیه و اعتبار', 'm.sec.secret': 'رمز اتصال',
+    'm.userMissing': 'این کاربر دیگر در فهرست وجود ندارد.',
+    'm.expiryDuration': 'مدت اعتبار', 'm.create': 'افزودن کاربر', 'm.saveChanges': 'ذخیرهٔ تغییرات',
+    'm.quotaRange': 'سهمیه باید بین ۰٫۰۰۰۰۰۰۰۰۱ تا ۱٬۰۰۰٬۰۰۰ گیگابایت باشد یا نامحدود انتخاب شود.',
+    'm.connectionRange': 'یک عدد صحیح از ۰ تا ۴٬۰۹۶ وارد کنید.', 'm.speedRange': 'سرعت را بین ۰ تا ۱۰۰٬۰۰۰ وارد کنید.',
+    'm.registration': 'ثبت کانال حامی در تلگرام',
+    'm.registration.hint': 'در ربات MTProxybot نشانی عمومی و رمز خام کاربر را وارد کنید. ورودی را از زبانهٔ پیوندها انتخاب کنید و تگ دریافتی را در تنظیمات کانال حامی ثبت کنید. نمایش کانال را تلگرام تعیین می‌کند.',
+    'm.copyAddress': 'کپی نشانی', 'm.telegramLink': 'پیوند اتصال تلگرام', 'm.endpoint': 'ورودی عمومی',
+    'm.linkPending': 'برای دریافت پیوند اتصال، کاربر را ذخیره کنید.',
+    'm.linkChanged': 'برای دریافت پیوند با رمز جدید، تغییرات را ذخیره کنید.',
+    'm.linkMissing': 'پیوند اتصال این کاربر در دسترس نیست.',
+    'm.linkShare': 'این پیوند دسترسی به حساب پروکسی را فراهم می‌کند.',
+    'm.openTelegram': 'باز کردن تلگرام',
     'm.note': 'یادداشت', 'm.quota': 'سهمیهٔ ترافیک (گیگابایت)', 'm.unlimited': 'نامحدود', 'm.period': 'دورهٔ بازنشانی سهمیه',
     'm.expiry': 'تاریخ انقضا', 'm.daysMode': 'مدت اعتبار به روز', 'm.daysUnit': 'روز', 'm.daysHint': 'مدت اعتبار از زمان ذخیره شروع می‌شود.', 'err.expiryDays': 'تعداد روزها باید عددی صحیح از ۱ تا ۳۶٬۵۰۰ باشد.', 'm.maxIps': 'حداکثر آی‌پی هم‌زمان', 'm.maxTcp': 'حداکثر اتصال هم‌زمان \u2066TCP\u2069',
     'm.speedUp': 'سرعت ارسال (مگابیت‌برثانیه)', 'm.speedDown': 'سرعت دریافت (مگابیت‌برثانیه)', 'm.speed.hint': 'عدد ۰ یعنی سرعت نامحدود.',
@@ -1308,7 +1428,7 @@ const DICT = {
     'p.none': 'بدون بازنشانی', 'p.daily': 'روزانه', 'p.weekly': 'هفتگی', 'p.monthly': 'ماهانه',
     'sf.new': 'افزودن کانال حامی', 'sf.edit': 'ویرایش کانال حامی',
     'sf.name': 'نام کانال', 'sf.handle': 'شناسهٔ کانال در تلگرام', 'sf.handle.hint': 'برای نمونه، \u2066@telyx_news\u2069',
-    'sf.tag': 'تگ کانال (۳۲ نویسهٔ هگز)', 'sf.tag.hint': 'تگ را از ربات \u2066@MTProxybot\u2069 بگیرید.', 'sf.note': 'یادداشت',
+    'sf.tag': 'تگ کانال (۳۲ نویسهٔ هگز)', 'sf.tag.hint': 'تگی را وارد کنید که \u2066@MTProxybot\u2069 پس از ثبت پروکسی می‌دهد. رمز پایهٔ کاربر در فرم کاربر می‌ماند.', 'sf.note': 'یادداشت',
     'dr.link': 'لینک اتصال در تلگرام', 'dr.connected': 'متصل', 'dr.usage': 'مصرف سهمیه', 'dr.ips': 'آی‌پی‌های متصل', 'dr.noIps': 'در حال حاضر اتصالی برقرار نیست.',
     'dr.created': 'تاریخ ایجاد', 'dr.lastSeen': 'آخرین اتصال', 'dr.period': 'دورهٔ بازنشانی', 'dr.sponsor': 'کانال حامی',
     'dr.default': 'پیش‌فرض (\u2068{name}\u2069)', 'dr.unlimited': 'نامحدود', 'dr.never': 'هنوز متصل نشده', 'dr.speed': 'سرعت ارسال و دریافت',
@@ -1349,7 +1469,7 @@ const DICT = {
     'nav.traffic': 'Traffic', 'nav.servers': 'Telegram Bot', 'nav.logs': 'Audit Log', 'nav.settings': 'Settings',
     'pw.label': 'Powered by', 'foot.uptime': 'Uptime:', 'foot.version': 'Version',
     'foot.donate': 'Donate', 'foot.docs': 'Documentation', 'foot.github': 'View project on GitHub',
-    'search.ph': 'Search…', 'theme.toggle': 'Toggle theme',
+    'search.users': 'Search users…', 'search.logs': 'Search activity…', 'theme.toggle': 'Toggle theme',
     'page.dashboard.sub': 'Live server resources and specifications',
     'mon.title': 'Server monitor', 'mon.status': 'Monitor status', 'mon.host': 'Hostname',
     'mon.connected': 'Connected', 'mon.unavailable': 'Unavailable',
@@ -1389,7 +1509,13 @@ const DICT = {
     'users.empty': 'No users match this filter.',
     'bulk.selected': '{n} selected', 'bulk.assign': 'Assign sponsor', 'bulk.apply': 'Apply',
     'bulk.default': 'Default', 'bulk.none': 'No sponsor',
-    'sp.explain': 'Get each channel tag from @MTProxybot. Channel assignments and the default are stored in the panel. The direct engine does not display sponsored ads in Telegram.',
+    'sp.openBot': 'Open registration bot',
+    'sp.explain': 'Register the public proxy address, port and user’s base secret with @MTProxybot. Select the channel in the bot, then save the returned tag in TELYX and assign it to the user.',
+    'sp.connectionHint': 'Keep using the same TELYX link in Telegram. Disconnect and reconnect the proxy to apply changes. If the sponsored route is unavailable, TELYX tries a direct connection. Check channel visibility in Telegram.',
+    'sp.route.pending': 'Awaiting connection',
+    'sp.route.routed': 'Sponsored route connected',
+    'sp.route.fallback': 'Direct connection',
+    'sp.route.unavailable': 'Route unavailable',
     'sp.defaultBadge': 'Default', 'sp.empty': 'No channels yet.', 'sp.clearDefault': 'Clear default channel',
     'sp.cannotDeleteDefault': 'Choose another default channel first.',
     'sp.confirmDelete': 'Delete channel "{name}"? {n} connected users will fall back to the default channel.',
@@ -1411,15 +1537,30 @@ const DICT = {
     'm.new': 'Create new proxy', 'm.edit': 'Edit proxy',
     'm.sec.id': 'Identity', 'm.sec.limits': 'Quota, validity & limits', 'm.sec.sponsor': 'Sponsored channel',
     'm.name': 'Username', 'm.name.hint': 'Letters, digits, dot, dash and underscore; up to 64 characters.',
-    'm.secret': 'Proxy secret (32 hex chars)', 'm.secret.hint': 'Generated automatically.',
+    'm.secret': 'Raw proxy secret', 'm.secret.hint': 'Use the 32-character hex secret. The connection link adds the dd prefix.',
+    'm.secret.rawOnly': 'Enter the 32-character raw hex secret without the dd prefix or a connection link.',
+    'm.tab.basics': 'Basics', 'm.tab.credentials': 'Credentials', 'm.tab.links': 'Links',
+    'm.enabled': 'Allow connections', 'm.sec.quota': 'Quota and validity', 'm.sec.secret': 'Connection secret',
+    'm.userMissing': 'This user is no longer in the list.',
+    'm.expiryDuration': 'Validity period', 'm.create': 'Create user', 'm.saveChanges': 'Save changes',
+    'm.quotaRange': 'Enter a quota between 0.000000001 and 1,000,000 GB, or select Unlimited.',
+    'm.connectionRange': 'Enter a whole number between 0 and 4,096.', 'm.speedRange': 'Enter a speed between 0 and 100,000.',
+    'm.registration': 'Register sponsorship with Telegram',
+    'm.registration.hint': 'Give MTProxybot the public address of the inbound selected under Links and the user’s raw secret. Enter the returned tag in the sponsored channel settings. Telegram controls whether the channel appears.',
+    'm.copyAddress': 'Copy address', 'm.telegramLink': 'Telegram connection link', 'm.endpoint': 'Public inbound',
+    'm.linkPending': 'Save the user to get a connection link.',
+    'm.linkChanged': 'Save your changes to get a link with the new secret.',
+    'm.linkMissing': 'A connection link is unavailable for this user.',
+    'm.linkShare': 'This link grants access to the proxy account.',
+    'm.openTelegram': 'Open Telegram',
     'm.note': 'Note', 'm.quota': 'Quota (GB)', 'm.unlimited': 'Unlimited', 'm.period': 'Quota reset period',
     'm.expiry': 'Expiry date', 'm.daysMode': 'Duration in days', 'm.daysUnit': 'days', 'm.daysHint': 'Validity starts at the time of saving.', 'err.expiryDays': 'Enter a whole number between 1 and 36500.', 'm.maxIps': 'Max concurrent IPs', 'm.maxTcp': 'Max TCP connections',
     'm.speedUp': 'Upload speed (Mbps)', 'm.speedDown': 'Download speed (Mbps)', 'm.speed.hint': 'Zero means unlimited',
-    'm.zeroUnlimited': 'Zero means unlimited', 'm.sponsor': 'Sponsored channel', 'm.sponsor.hint': '"Default" uses the default channel from settings.',
+    'm.zeroUnlimited': 'Zero means unlimited', 'm.sponsor': 'Channel', 'm.sponsor.hint': '"Default" uses the default channel from settings.',
     'p.none': 'No reset', 'p.daily': 'Daily', 'p.weekly': 'Weekly', 'p.monthly': 'Monthly',
     'sf.new': 'New sponsored channel', 'sf.edit': 'Edit sponsored channel',
     'sf.name': 'Channel name', 'sf.handle': 'Channel handle', 'sf.handle.hint': 'e.g. @telyx_news',
-    'sf.tag': 'Sponsor tag (32 hex chars)', 'sf.tag.hint': 'Obtain the tag from @MTProxybot.', 'sf.note': 'Note',
+    'sf.tag': 'Sponsor tag (32 hex chars)', 'sf.tag.hint': 'Use the tag @MTProxybot returns after registration. Keep the user’s base secret in the user form.', 'sf.note': 'Note',
     'dr.link': 'Telegram connection link', 'dr.connected': 'Connected', 'dr.usage': 'Usage', 'dr.ips': 'Connected IPs', 'dr.noIps': 'No active connections.',
     'dr.created': 'Created', 'dr.lastSeen': 'Last seen', 'dr.period': 'Reset', 'dr.sponsor': 'Sponsor',
     'dr.default': 'Default ({name})', 'dr.unlimited': 'Unlimited', 'dr.never': 'Never', 'dr.speed': 'Upload / download',
@@ -1480,6 +1621,7 @@ const maskTag = tag => (tag ? `${tag.slice(0, 4)}${'•'.repeat(24)}${tag.slice(
    State
    ===================================================================== */
 const PAGE_TITLES = { dashboard: 'nav.dashboard', inbounds: 'nav.inbounds', users: 'nav.users', traffic: 'nav.traffic', servers: 'nav.servers', logs: 'nav.logs', settings: 'nav.settings' };
+const PAGE_SEARCH_FIELDS = { users: '#search', logs: '#search', inbounds: '#ibSearch' };
 
 const state = {
   lang: 'fa',
@@ -1546,9 +1688,9 @@ function proxyLink(u) {
   return typeof u.link === 'string' && u.link.startsWith('tg://proxy?') ? u.link : '';
 }
 
-function drawerProxyLink(user) {
+function drawerProxyLink(user, inboundID = state.drawerInbound) {
   const link = proxyLink(user);
-  const endpoint = inbounds?.find(record => record.id === state.drawerInbound && record.online && !record.primary);
+  const endpoint = inbounds?.find(record => record.id === inboundID && record.online && !record.primary);
   if (!link || !endpoint) return link;
   const url = new URL(link);
   url.searchParams.set('server', endpoint.publicHost);
@@ -1743,10 +1885,15 @@ async function mutate(path, method, body, completed, options) {
    UI primitives
    ===================================================================== */
 function toast(msg, kind = 'ok') {
+  const region = $('#toasts');
+  const className = kind === 'ok' ? 'toast' : `toast ${kind}`;
+  const previous = region.lastElementChild;
+  if (previous?.className === className && previous.textContent === msg) return;
+  if (region.childElementCount >= 2) region.firstElementChild.remove();
   const el = document.createElement('div');
-  el.className = `toast ${kind === 'ok' ? '' : kind}`;
+  el.className = className;
   el.innerHTML = `<span class="dot"></span><span dir="auto">${esc(msg)}</span>`;
-  $('#toasts').appendChild(el);
+  region.appendChild(el);
   setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 320); }, 2800);
 }
 
@@ -1780,11 +1927,11 @@ function confirmBox({ title, text, danger = false, yes }) {
   setTimeout(() => yesBtn.focus(), 40);
 }
 
-function openOverlay(id) {
+function openOverlay(id, initialFocus) {
   const el = document.getElementById(id);
   el.classList.add('open');
   el.setAttribute('aria-hidden', 'false');
-  const first = el.querySelector('input:not([type=checkbox]), select, textarea');
+  const first = initialFocus || el.querySelector('input:not([type=checkbox]), select, textarea');
   if (first) setTimeout(() => { if (el.classList.contains('open') && !el.inert) first.focus(); }, 60);
 }
 function closeOverlay(id) {
@@ -1863,15 +2010,16 @@ function applyChrome() {
   } catch {}
 
   window.dispatchEvent(new CustomEvent('telyx-language',{detail:state.lang}));
-  // Layout direction is fixed (sidebar stays on the left); only the text changes.
-  document.documentElement.dir = 'ltr';
-  document.body.setAttribute('dir', 'ltr');
   document.body.classList.toggle('dark', state.theme === 'dark');
   $$('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
   $$('[data-aria-t]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.ariaT)); });
-  $('.topbar .search').hidden = state.page === 'inbounds';
-  $('#search').placeholder = t('search.ph');
-  $('#search').setAttribute('aria-label', t('search.ph'));
+  const search = $('#search');
+  const hasSharedSearch = PAGE_SEARCH_FIELDS[state.page] === '#search';
+  search.closest('.search').hidden = !hasSharedSearch;
+  if (hasSharedSearch) {
+    search.placeholder = t(`search.${state.page}`);
+    search.setAttribute('aria-label', search.placeholder);
+  }
   $('.brand h1').textContent = state.settings.panelName || 'TELYX Panel';
   const version = state.engine?.version;
   $('#versionLabel').textContent = version ? `v${version.replace(/^v/, '')}` : '—';
@@ -1900,7 +2048,8 @@ function applyChrome() {
    ===================================================================== */
 const MONITOR_INTERVAL = 4000;
 const MONITOR_WINDOW = 120;
-const monitorSamples = [];
+let monitorSamples = [];
+let monitorLastChanged = -Infinity;
 let monitorPending = false;
 let monitorFailed = false;
 let monitorLastAttempt = -Infinity;
@@ -1944,7 +2093,7 @@ function monitorChart(series, maximum, colors, id, height = 50) {
     values.forEach((value, i) => {
       if (!Number.isFinite(value)) return;
       const time = monitorSamples[i].ts;
-      const continuous = i > 0 && Number.isFinite(values[i - 1]) && time - monitorSamples[i - 1].ts < 9;
+      const continuous = i > 0 && Number.isFinite(values[i - 1]) && time - monitorSamples[i - 1].ts < 7;
       if (!continuous) segments.push([]);
       const x = width - 2 - (latest - time) * (width - 2) / MONITOR_WINDOW;
       segments.at(-1).push([x.toFixed(2), y(value).toFixed(2)]);
@@ -1975,7 +2124,6 @@ function renderMonitor() {
   const sample = monitorSamples.at(-1);
   const monitor = $('#monitor');
   const live = !!sample && !monitorFailed;
-  monitor.dir = state.lang === 'fa' ? 'rtl' : 'ltr';
   monitor.setAttribute('aria-label', t('mon.title'));
   $('#monHostName').textContent = sample?.host || '—';
   $('#monStatus').classList.toggle('live', live);
@@ -2043,10 +2191,11 @@ async function refreshMonitor() {
     const sample = await apiRequest('/api/server-metrics', 'GET', undefined, controller.signal);
     if (!Number.isFinite(sample?.ts) || sample.ts <= 0) throw new Error('invalid_metrics');
     const previous = monitorSamples.at(-1);
-    if (previous && (sample.host !== previous.host || sample.ts < previous.ts)) monitorSamples.length = 0;
-    if (sample.ts !== monitorSamples.at(-1)?.ts) monitorSamples.push(sample);
-    while (monitorSamples.length > MONITOR_WINDOW + 1 || monitorSamples[0].ts < sample.ts - MONITOR_WINDOW) monitorSamples.shift();
-    monitorFailed = false;
+    if (sample.ts !== previous?.ts || sample.host !== previous?.host) monitorLastChanged = performance.now();
+    const history = Array.isArray(sample.history) ? sample.history : [];
+    monitorSamples = history.filter(row => Number.isFinite(row?.ts) && row.ts >= sample.ts - MONITOR_WINDOW && row.ts < sample.ts);
+    monitorSamples.push(sample);
+    monitorFailed = performance.now() - monitorLastChanged >= 3 * MONITOR_INTERVAL;
   } catch {
     monitorFailed = true;
   } finally {
@@ -2253,6 +2402,7 @@ function renderUsers(liveOnly = false) {
 
 function renderSponsors() {
   const defId = state.settings.defaultSponsor;
+  const routeStyles = { pending: 'none', routed: 'active', fallback: 'expiring', unavailable: 'expired' };
   $('#usersSponsorCount').textContent = N(state.sponsors.length);
   $('#clearDefaultSponsor').hidden = !defId;
   $('#sponsorTable').innerHTML = state.sponsors.length ? `
@@ -2264,8 +2414,12 @@ function renderSponsors() {
       const count = state.users.filter(u => (u.sponsor ? u.sponsor === s.id : defId === s.id)).length;
       const isDef = defId === s.id;
       const shown = s.revealed ? s.tag : maskTag(s.tag);
+      const route = Object.hasOwn(routeStyles, s.routeState) ? s.routeState : 'pending';
+      const routeDate = s.routeAt > 0 ? new Date(s.routeAt).toLocaleString(L(), { dateStyle: 'short', timeStyle: 'short' }) : '';
       return `<tr>
-        <td><b>${esc(s.name)}</b>${s.note ? `<div class="small muted">${esc(s.note)}</div>` : ''}</td>
+        <td><b>${esc(s.name)}</b>${s.note ? `<div class="small muted" dir="auto">${esc(s.note)}</div>` : ''}
+          <div class="sponsor-routing"><span class="pill ${routeStyles[route]}"><span>${t('sp.route.' + route)}</span></span>${routeDate ? `<bdi class="small muted">${esc(routeDate)}</bdi>` : ''}</div>
+        </td>
         <td><span class="ltr">@${esc(s.handle)}</span></td>
         <td data-sp-tag><div class="row" style="gap:8px;flex-wrap:wrap">
           <span class="sp-tag">${esc(shown)}</span>
@@ -2290,6 +2444,7 @@ function renderUserSponsorSelect(value) {
   sel.innerHTML = `<option value="">${t('bulk.default')} — ${esc(defaultSponsor()?.name || t('set.none'))}</option>` +
     state.sponsors.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (@${esc(s.handle)})</option>`).join('');
   sel.value = value ?? '';
+  refreshUserSponsorTag();
 }
 
 function renderTraffic() {
@@ -2332,7 +2487,7 @@ function renderServers() {
     <div class="bot-actions"><button class="btn btn-primary" type="submit" ${b.checking?'disabled':''}>${b.checking?L('در حال بررسی…','Checking…'):L('بررسی اتصال','Verify connection')}</button><button type="button" id="botClear" class="btn">${L('پاک‌کردن توکن و شناسه','Clear credentials')}</button></div></form>
     ${b.message?`<div role="status" dir="auto" class="bot-result ${b.error?'bot-error':''}">${esc(b.message)}</div>`:''}</div>
     <div class="card bot-status"><h3>${L('وضعیت ربات','Bot status')}</h3><p class="sub">${L('مشخصات ربات و وضعیت اتصال','Identity and connection details')}</p><div class="bot-profile"><div class="bot-emblem small-emblem">${icon}</div><div><b id="botProfileName">${esc(b.verified?.first_name||L('ربات هنوز تنظیم نشده است','Unconfigured bot'))}</b><div id="botProfileHandle" class="muted ltr">${b.verified?.username?'@'+esc(b.verified.username):'—'}</div></div></div><dl class="dl bot-details"><dt>${L('شناسهٔ ربات','Bot ID')}</dt><dd class="num" id="botProfileID">${esc(String(b.verified?.id||'—'))}</dd><dt>${L('شناسهٔ مدیر','Admin ID')}</dt><dd class="num" id="botProfileAdmin">${esc(b.admin||'—')}</dd></dl><button id="botTest" class="btn" ${!b.verified||b.checking?'disabled':''}>${L('ارسال پیام آزمایشی به مدیر','Send test message to admin')}</button></div></div>
-    <div class="card bot-note" dir="${fa?'rtl':'ltr'}" lang="${fa?'fa':'en'}"><div class="ico">${icon}</div><div class="bot-guide-content"><b>${L('راهنمای راه‌اندازی','Setup guide')}</b><ol class="bot-guide-steps">
+    <div class="card bot-note"><div class="ico">${icon}</div><div class="bot-guide-content"><b>${L('راهنمای راه‌اندازی','Setup guide')}</b><ol class="bot-guide-steps">
       <li>${L('در تلگرام، با <bdi dir="ltr">@BotFather</bdi> یک ربات بسازید.','Create a new bot using <bdi dir="ltr">@BotFather</bdi> in Telegram.')}</li>
       <li>${L('توکن ربات و شناسهٔ عددی مدیر را در فرم وارد کنید.','Enter the bot token and numeric administrator ID in the form above.')}</li>
       <li>${L('ربات را در تلگرام باز کنید و <bdi dir="ltr">/start</bdi> را بفرستید. سپس در پنل «بررسی اتصال» را بزنید.','Open your bot in Telegram and send <bdi dir="ltr">/start</bdi>. Then verify the connection.')}</li>
@@ -2591,7 +2746,6 @@ function inboundRow(record) {
 }
 
 function updateInboundList() {
-  inboundPage.dir = inboundDialog.dir = state.lang === 'fa' ? 'rtl' : 'ltr';
   const search = $('#ibSearch');
   search.placeholder = t('ib.search');
   search.setAttribute('aria-label', t('ib.search'));
@@ -2921,18 +3075,19 @@ function render() {
   }
 }
 
-function go(page, keepQuery = false) {
+function go(page) {
   if (!Object.hasOwn(PAGE_TITLES, page)) return;
   setMenu(false);
   if (state.page === 'settings' && page !== 'settings' && isDirty()) {
     confirmBox({
       title: t('confirm.discard.t'), text: t('confirm.discard.x'), danger: true,
-      yes: () => { state.draft = { ...state.settings }; go(page, keepQuery); }
+      yes: () => { state.draft = { ...state.settings }; go(page); }
     });
     return;
   }
   state.page = page;
-  if (!keepQuery) { state.query = ''; $('#search').value = ''; }
+  state.query = '';
+  $('#search').value = '';
   render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -3082,7 +3237,7 @@ function openDrawer(id) {
   state.drawerInbound = 'primary';
   renderDrawer(u);
   openOverlay('drawerOverlay');
-  if (!inbounds || performance.now() - inboundLastRequest >= 30000) void refreshInbounds();
+  void refreshInbounds();
 }
 function closeDrawer() {
   state.drawerUser = null;
@@ -3092,17 +3247,145 @@ function closeDrawer() {
 /* =====================================================================
    User form (create / edit)
    ===================================================================== */
+const userOverlay = $('#userOverlay');
+const userForm = $('#userForm');
+const userTabs = $$('.user-tabs [role="tab"]', userOverlay);
+let userFormReturnFocus = null;
+let userFormSaving = false;
+let userLinkRequested = false;
+
+for (const tab of userTabs) {
+  tab.addEventListener('click', () => chooseUserTab(tab.dataset.userTab));
+  tab.addEventListener('keydown', event => {
+    const index = userTabs.indexOf(tab);
+    const last = userTabs.length - 1;
+    const destination = {
+      ArrowLeft: (index + last) % userTabs.length, ArrowRight: (index + 1) % userTabs.length, Home: 0, End: last
+    }[event.key];
+    if (destination == null) return;
+    event.preventDefault();
+    chooseUserTab(userTabs[destination].dataset.userTab, true);
+  });
+}
+userOverlay.addEventListener('keydown', event => {
+  if (event.key !== 'Tab' || userOverlay.inert) return;
+  const focusable = $$('button, input, select, textarea, a[href]', userOverlay)
+    .filter(element => !element.disabled && element.tabIndex >= 0 && element.getClientRects().length);
+  const first = focusable[0];
+  const last = focusable.at(-1);
+  if (event.shiftKey && (document.activeElement === first || document.activeElement === $('#userTitle'))) {
+    event.preventDefault();
+    last?.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first?.focus();
+  }
+});
+$('#userSponsorSel').addEventListener('change', refreshUserSponsorTag);
+$('#userLinkEndpoint').addEventListener('change', renderUserLinkData);
+$('#userCopySecret').addEventListener('click', () => {
+  const secret = userForm.elements.secret.value.trim().toLowerCase();
+  if (RE.hex32.test(secret)) void copyText(secret);
+  else {
+    setFieldError(userForm, 'secret', t('m.secret.rawOnly'));
+    userForm.elements.secret.setAttribute('aria-invalid', 'true');
+    userForm.elements.secret.focus();
+  }
+});
+$('#userCopyAddress').addEventListener('click', () => void copyText($('#userRegistrationAddress').textContent));
+$('#userCopyLink').addEventListener('click', () => {
+  const link = $('#userLinkAddress').textContent;
+  if (link) void copyText(link);
+});
+
+function chooseUserTab(tab, focus = false) {
+  for (const button of userTabs) {
+    const active = button.dataset.userTab === tab;
+    button.setAttribute('aria-selected', String(active));
+    button.tabIndex = active ? 0 : -1;
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !active;
+    if (active && focus) button.focus({ preventScroll: true });
+  }
+  userForm.scrollTop = 0;
+  if (tab !== 'basics') {
+    renderUserLinkData();
+    const firstLinks = tab === 'links' && !userLinkRequested;
+    if (firstLinks) userLinkRequested = true;
+    if (firstLinks || performance.now() - inboundLastRequest >= 30000) {
+      void refreshInbounds().then(() => { if (userOverlay.classList.contains('open')) renderUserLinkData(); });
+    }
+  }
+}
+
+function refreshUserSponsorTag() {
+  const choice = $('#userSponsorSel').value;
+  const channel = choice ? sponsorById(choice) : defaultSponsor();
+  $('#userSponsorTag').textContent = channel?.tag || '';
+  $('#userSponsorTagField').hidden = !channel?.tag;
+}
+
+function renderUserLinkData() {
+  const select = $('#userLinkEndpoint');
+  const previous = select.value;
+  const primary = inbounds?.find(record => record.primary) || {
+    id: 'primary', publicHost: state.engine?.publicHost, port: state.engine?.publicPort
+  };
+  const endpointValid = record => record.publicHost && Number.isInteger(record.port) && record.port > 0;
+  const alternatives = (inbounds || []).filter(record => !record.primary && record.online && endpointValid(record));
+  const endpoints = [primary, ...alternatives].filter(endpointValid);
+  select.replaceChildren(...endpoints.map(record =>
+    new Option(`${record.id === 'primary' ? t('ib.primary') : record.name} · ${record.port}`, record.id)));
+  if (endpoints.some(record => record.id === previous)) select.value = previous;
+  select.disabled = !endpoints.length;
+  const endpoint = endpoints.find(record => record.id === select.value);
+  const address = endpoint ? inboundEndpoint(endpoint.publicHost, endpoint.port) : '';
+  $('#userRegistrationAddress').textContent = address || '—';
+  $('#userCopyAddress').disabled = !address;
+
+  const saved = state.editingUser == null ? null : userById(state.editingUser);
+  const changedSecret = saved && saved.secret !== userForm.elements.secret.value.trim().toLowerCase();
+  const link = saved && !changedSecret && endpoint ? drawerProxyLink(saved, endpoint.id) : '';
+  const note = $('#userLinkNote');
+  note.textContent = t(!saved ? 'm.linkPending' : changedSecret ? 'm.linkChanged' : link ? 'm.linkShare' : 'm.linkMissing');
+  $('#userLinkValue').hidden = !link;
+  $('#userLinkAddress').textContent = link;
+  const linkButton = $('#userOpenLink');
+  if (link) linkButton.href = link;
+  else linkButton.removeAttribute('href');
+}
+
+function closeUserForm() {
+  if (userOverlay.inert || !userOverlay.classList.contains('open')) return;
+  closeOverlay('userOverlay');
+  $('.app').inert = false;
+  state.editingUser = null;
+  userForm.elements.secret.value = '';
+  $('#userLinkAddress').textContent = '';
+  $('#userOpenLink').removeAttribute('href');
+  const trigger = userFormReturnFocus?.isConnected && userFormReturnFocus.getClientRects().length
+    ? userFormReturnFocus : $('#page-users [data-act="new-user"]');
+  trigger?.focus({ preventScroll: true });
+  userFormReturnFocus = null;
+}
+
 function openUserForm(id) {
+  if (userFormSaving) return;
   const u = id != null ? userById(id) : null;
+  if (id != null && !u) { toast(t('m.userMissing'), 'warn'); return; }
   state.editingUser = u ? u.id : null;
-  const f = $('#userForm');
+  const f = userForm;
+  userFormReturnFocus = document.activeElement;
+  userLinkRequested = false;
   f.reset();
   clearFieldErrors(f);
+  $$('[aria-invalid]', f).forEach(field => field.removeAttribute('aria-invalid'));
   $('#userTitle').textContent = u ? t('m.edit') : t('m.new');
+  $('#userSave span').textContent = t(u ? 'm.saveChanges' : 'm.create');
 
   f.elements.name.value = u ? u.name : '';
   f.elements.secret.value = u ? u.secret : randomHex(16);
   f.elements.note.value = u ? (u.note || '') : '';
+  f.elements.enabled.checked = u ? u.enabled : true;
   f.elements.unlimited.checked = u ? u.quota == null : false;
   f.elements.quota.value = u && u.quota != null ? u.quota : 100;
   f.elements.period.value = u ? u.period : 'monthly';
@@ -3120,7 +3403,15 @@ function openUserForm(id) {
   f.elements.expiryMode.onchange = syncExpiryMode;
   syncUnlimited();
   f.elements.unlimited.onchange = syncUnlimited;
-  openOverlay('userOverlay');
+  $('#userLinkEndpoint').replaceChildren();
+  $('#userLinkAddress').textContent = '';
+  $('#userRegistrationAddress').textContent = '—';
+  $('#userLinkValue').hidden = true;
+  $('#userOpenLink').removeAttribute('href');
+  chooseUserTab('basics');
+  $('.app').inert = true;
+  const desktop = matchMedia('(pointer: fine)').matches;
+  openOverlay('userOverlay', desktop ? undefined : $('#userTitle'));
 }
 
 function syncExpiryMode() {
@@ -3130,8 +3421,14 @@ function syncExpiryMode() {
   f.elements.expiry.disabled = days;
   $('#expiryDaysWrap').hidden = !days;
   f.elements.expiryDays.disabled = !days;
+  const heading = $('#userExpiryLabel');
+  heading.htmlFor = days ? 'userExpiryDays' : 'userExpiry';
+  heading.dataset.t = days ? 'm.expiryDuration' : 'm.expiry';
+  heading.textContent = t(heading.dataset.t);
   setFieldError(f, 'expiry', '');
   setFieldError(f, 'expiryDays', '');
+  f.elements.expiry.removeAttribute('aria-invalid');
+  f.elements.expiryDays.removeAttribute('aria-invalid');
 }
 
 function syncUnlimited() {
@@ -3149,6 +3446,7 @@ function readUserForm() {
     name: e.name.value.trim(),
     secret: e.secret.value.trim().toLowerCase(),
     note: e.note.value.trim(),
+    enabled: e.enabled.checked,
     unlimited: e.unlimited.checked,
     quota: e.quota.value,
     period: e.period.value,
@@ -3166,6 +3464,7 @@ function readUserForm() {
 function validateUserForm(v) {
   const f = $('#userForm');
   clearFieldErrors(f);
+  $$('[aria-invalid]', f).forEach(field => field.removeAttribute('aria-invalid'));
   const errs = {};
   const id = state.editingUser;
 
@@ -3173,13 +3472,13 @@ function validateUserForm(v) {
   else if (!RE.username.test(v.name)) errs.name = t('err.username');
   else if (state.users.some(u => u.name.toLowerCase() === v.name.toLowerCase() && u.id !== id)) errs.name = t('err.dupName');
 
-  if (v.note.length > 200) errs.note = t('err.len', { n: 200 });
+  if ([...v.note].length > 2000) errs.note = t('err.len', { n: N(2000) });
 
-  if (!RE.hex32.test(v.secret)) errs.secret = t('err.secret');
+  if (!RE.hex32.test(v.secret)) errs.secret = t('m.secret.rawOnly');
   else if (state.users.some(u => u.secret === v.secret && u.id !== id)) errs.secret = t('err.dupSecret');
 
   const quota = Number(v.quota);
-  if (!v.unlimited && (v.quota === '' || !Number.isFinite(quota) || quota <= 0)) errs.quota = t('err.quota');
+  if (!v.unlimited && (!Number.isFinite(quota) || quota < 0.000000001 || quota > 1_000_000)) errs.quota = t('m.quotaRange');
   if (v.unlimited === false && v.period !== 'none' && !(quota > 0)) errs.period = t('err.period');
 
   if (v.expiryMode) {
@@ -3191,23 +3490,33 @@ function validateUserForm(v) {
 
   for (const k of ['maxIps', 'maxTcp']) {
     const n = Number(v[k]);
-    if (v[k] === '' || !Number.isInteger(n) || n < 0) errs[k] = t('err.num');
+    if (v[k] === '' || !Number.isInteger(n) || n < 0 || n > 4096) errs[k] = t('m.connectionRange');
   }
   for (const k of ['speedUp', 'speedDown']) {
     const n = Number(v[k]);
-    if (v[k] === '' || !Number.isFinite(n) || n < 0) errs[k] = t('err.num');
+    if (v[k] === '' || !Number.isFinite(n) || n < 0 || n > 100000) errs[k] = t('m.speedRange');
   }
 
-  for (const [k, m] of Object.entries(errs)) setFieldError(f, k, m);
-  return Object.keys(errs).length ? null : v;
+  const firstError = Object.keys(errs)[0];
+  if (!firstError) return v;
+  for (const [k, m] of Object.entries(errs)) {
+    setFieldError(f, k, m);
+    f.elements[k].setAttribute('aria-invalid', 'true');
+  }
+  const field = f.elements[firstError];
+  chooseUserTab(field.closest('[data-user-panel]').dataset.userPanel);
+  field.focus();
+  return null;
 }
 
-function saveUser() {
+async function saveUser() {
+  if (userFormSaving) return;
   const raw = readUserForm();
   const v = validateUserForm(raw);
   if (!v) { toast(t('toast.invalid'), 'warn'); return; }
 
   const existing = state.editingUser == null ? null : userById(state.editingUser);
+  if (state.editingUser != null && !existing) { toast(t('m.userMissing'), 'warn'); return; }
   const unchangedDate = existing?.expiresAt != null && v.expiry === isoDate(existing.expiresAt);
   const payload = {
     name: v.name,
@@ -3224,14 +3533,20 @@ function saveUser() {
     speedDown: Number(v.speedDown),
     sponsor: v.sponsor || ''
   };
+  if (!existing || v.enabled !== existing.enabled) payload.enabled = v.enabled;
 
   const path = existing ? `/api/users/${existing.id}` : '/api/users';
-  void mutate(path, existing ? 'PATCH' : 'POST', payload, () => {
-    closeOverlay('userOverlay');
-    state.editingUser = null;
-    state.selected.clear();
-    toast(existing ? t('toast.updated') : t('toast.created', { name: v.name }));
-  });
+  const submit = $('#userSave');
+  userFormSaving = submit.disabled = true;
+  try {
+    await mutate(path, existing ? 'PATCH' : 'POST', payload, () => {
+      closeUserForm();
+      state.selected.clear();
+      toast(existing ? t('toast.updated') : t('toast.created', { name: v.name }));
+    });
+  } finally {
+    userFormSaving = submit.disabled = false;
+  }
 }
 
 /* =====================================================================
@@ -3410,6 +3725,7 @@ document.addEventListener('click', e => {
     if (id === 'drawerOverlay') closeDrawer();
     else if (id === 'confirmOverlay') { closeOverlay(id); state.confirmCb = null; }
     else if (id === 'sponsorOverlay') closeSponsorForm();
+    else if (id === 'userOverlay') closeUserForm();
     else closeOverlay(id);
     return;
   }
@@ -3433,7 +3749,7 @@ document.addEventListener('click', e => {
       if (open.includes('confirmOverlay')) { closeOverlay('confirmOverlay'); state.confirmCb = null; }
       else if (open.includes('drawerOverlay')) closeDrawer();
       else if (open.includes('sponsorOverlay')) closeSponsorForm();
-      else if (open.includes('userOverlay')) closeOverlay('userOverlay');
+      else if (open.includes('userOverlay')) closeUserForm();
       return;
     }
     case 'new-user': openUserForm(null); return;
@@ -3446,9 +3762,10 @@ document.addEventListener('click', e => {
       const f = $('#userForm');
       f.elements.secret.value = randomHex(16);
       setFieldError(f, 'secret', '');
+      f.elements.secret.removeAttribute('aria-invalid');
       return;
     }
-    case 'save-user': saveUser(); return;
+    case 'save-user': return;
     case 'copy-link': {
       const user = userById(uidNum);
       const link = user && drawerProxyLink(user);
@@ -3557,16 +3874,17 @@ document.addEventListener('input', e => {
   }
 
   if (el.id === 'search') {
-    state.query = el.value; state.usersPage=1;
-    if (state.page === 'users' || state.page === 'logs') render();
-    else if (el.value) go('users', true);
-    else render();
+    if (PAGE_SEARCH_FIELDS[state.page] !== '#search') return;
+    state.query = el.value;
+    state.usersPage = 1;
+    render();
     return;
   }
 
   if (el.closest('#userForm, #sponsorForm') && el.name) {
     el.classList.remove('invalid');
-    const box = el.closest('.field')?.querySelector('.err');
+    el.removeAttribute('aria-invalid');
+    const box = el.closest('.field')?.querySelector(`[data-err="${CSS.escape(el.name)}"]`);
     if (box) box.textContent = '';
   }
 });
@@ -3578,12 +3896,15 @@ document.addEventListener('keydown', e => {
     if (open.includes('confirmOverlay')) { closeOverlay('confirmOverlay'); state.confirmCb = null; }
     else if (open.includes('drawerOverlay')) closeDrawer();
     else if (open.includes('sponsorOverlay')) closeSponsorForm();
-    else if (open.includes('userOverlay')) closeOverlay('userOverlay');
+    else if (open.includes('userOverlay')) closeUserForm();
     return;
   }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-    e.preventDefault();
-    $(state.page === 'inbounds' ? '#ibSearch' : '#search').focus();
+    const field = PAGE_SEARCH_FIELDS[state.page];
+    if (field && !openOverlays().length && !inboundDialog.open) {
+      e.preventDefault();
+      $(field).focus();
+    }
     return;
   }
   if (e.key === 'Enter' && e.target.matches('#userForm input:not([type=checkbox])')) {

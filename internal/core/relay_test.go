@@ -44,6 +44,10 @@ type relayTestFixture struct {
 }
 
 func startRelayTest(t *testing.T, accounts Accounts, dial func(context.Context, int16) (net.Conn, error)) *relayTestFixture {
+	return startTestRelay(t, NewRelay(), accounts, dial)
+}
+
+func startTestRelay(t *testing.T, relay *Relay, accounts Accounts, dial func(context.Context, int16) (net.Conn, error)) *relayTestFixture {
 	t.Helper()
 	listener, err := net.Listen("tcp4", "127.0.0.1:0")
 	if err != nil {
@@ -52,7 +56,7 @@ func startRelayTest(t *testing.T, accounts Accounts, dial func(context.Context, 
 	ctx, cancel := context.WithCancel(context.Background())
 	f := &relayTestFixture{cancel: cancel, done: make(chan struct{})}
 	go func() {
-		f.serveErr = serve(ctx, listener, accounts, dial)
+		f.serveErr = relay.serve(ctx, listener, accounts, dial)
 		close(f.done)
 	}()
 	t.Cleanup(func() {

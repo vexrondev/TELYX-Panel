@@ -7,6 +7,10 @@ has not been assigned.
 The MTProto handshake primitive is adapted from 9seconds/mtg. Its original
 MIT notice is included in [internal/core/LICENSE-MTG](internal/core/LICENSE-MTG).
 
+The Telegram Middle Proxy wire format implementation is adapted from
+alexbers/mtprotoproxy, revision `bd5b03cd998eee5e916c5fcea8519d6d2c331d4d`.
+Its MIT notice is in [internal/core/LICENSE-MTPROTOPROXY](internal/core/LICENSE-MTPROTOPROXY).
+
 The QR encoder's bundled notices are in
 [web/vendor/QR-CODE-NOTICE.txt](web/vendor/QR-CODE-NOTICE.txt).
 

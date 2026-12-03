@@ -96,7 +96,6 @@ func pruneTraffic(traffic map[string]counts, date string) {
 
 func (s *Store) routes() *http.ServeMux {
 	mux := http.NewServeMux()
-	var monitor hostMonitor
 	mux.HandleFunc("GET /api/state", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, s.snapshot())
 	})
@@ -104,7 +103,7 @@ func (s *Store) routes() *http.ServeMux {
 		writeJSON(w, http.StatusOK, s.presence())
 	})
 	mux.HandleFunc("GET /api/server-metrics", func(w http.ResponseWriter, _ *http.Request) {
-		writeJSON(w, http.StatusOK, monitor.snapshot())
+		writeJSON(w, http.StatusOK, s.metrics.snapshot())
 	})
 	mux.HandleFunc("GET /api/inbounds", s.listInbounds)
 	mux.HandleFunc("POST /api/inbounds", s.editInbound)
@@ -164,18 +163,25 @@ func readBody(w http.ResponseWriter, r *http.Request, dst any) error {
 
 func (s *Store) editUser(w http.ResponseWriter, r *http.Request) {
 	create := r.Method == http.MethodPost
-	var input Account
+	var input struct {
+		Account
+		Enabled *bool `json:"enabled"`
+	}
 	if err := readBody(w, r, &input); err != nil {
 		result(w, err)
 		return
 	}
 	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	result(w, s.change(panel.Actor(r.Context()), func(db *database) (string, string, []int64, error) {
-		return applyUser(db, input, id, create, time.Now())
+		return applyUserEdit(db, input.Account, id, create, time.Now(), input.Enabled)
 	}))
 }
 
 func applyUser(db *database, input Account, id int64, create bool, now time.Time) (string, string, []int64, error) {
+	return applyUserEdit(db, input, id, create, now, nil)
+}
+
+func applyUserEdit(db *database, input Account, id int64, create bool, now time.Time, enabled *bool) (string, string, []int64, error) {
 	var old Account
 	var index = -1
 	if create {
@@ -200,6 +206,9 @@ func applyUser(db *database, input Account, id int64, create bool, now time.Time
 			input.Secret = old.Secret
 		}
 		input.ID, input.CreatedAt, input.Enabled = old.ID, old.CreatedAt, old.Enabled
+	}
+	if enabled != nil {
+		input.Enabled = *enabled
 	}
 
 	input.Name = strings.TrimSpace(input.Name)
@@ -248,7 +257,7 @@ func applyUser(db *database, input Account, id int64, create bool, now time.Time
 	db.Usage[id] = usage
 	db.Users[index] = input
 	disconnect := []int64(nil)
-	if old.Secret != input.Secret || old.MaxTCP != input.MaxTCP || old.MaxIPs != input.MaxIPs ||
+	if old.Secret != input.Secret || old.Enabled && !input.Enabled || old.MaxTCP != input.MaxTCP || old.MaxIPs != input.MaxIPs ||
 		old.SpeedUp != input.SpeedUp || old.SpeedDown != input.SpeedDown ||
 		!equalPtr(old.ExpiresAt, input.ExpiresAt) || !equalPtr(old.Quota, input.Quota) || old.Period != input.Period {
 		disconnect = []int64{id}
