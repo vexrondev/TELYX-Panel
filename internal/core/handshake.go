@@ -18,6 +18,11 @@ const handshakeSize = 64
 
 var paddedIntermediate = [4]byte{0xdd, 0xdd, 0xdd, 0xdd}
 
+// intermediateTag is the classic (unpadded) transport tag. Clients that use a plain 32-hex
+// secret, such as links issued by the Telegram MTProxy bot, announce this tag instead of the
+// padded one. The secret check that follows is identical for both.
+var intermediateTag = [4]byte{0xee, 0xee, 0xee, 0xee}
+
 func readHandshake(header *[handshakeSize]byte, secret *[16]byte) (dc int16, send, receive cipher.Stream, ok bool) {
 	if !validHandshakePrefix(header) {
 		return 0, nil, nil, false
@@ -28,7 +33,9 @@ func readHandshake(header *[handshakeSize]byte, secret *[16]byte) (dc int16, sen
 	receive = transportCipher(&material, secret)
 	var plaintext [handshakeSize]byte
 	receive.XORKeyStream(plaintext[:], header[:])
-	if subtle.ConstantTimeCompare(plaintext[56:60], paddedIntermediate[:]) != 1 {
+	tag := plaintext[56:60]
+	if subtle.ConstantTimeCompare(tag, paddedIntermediate[:]) != 1 &&
+		subtle.ConstantTimeCompare(tag, intermediateTag[:]) != 1 {
 		return 0, nil, nil, false
 	}
 

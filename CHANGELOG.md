@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.3.7
+- Plain 32-hex secrets (such as links issued by the MTProxy bot) are accepted in addition to the
+  padded `dd` links the panel generates. The secret check is unchanged. Not compiled in this
+  environment; run `go vet ./... && go test ./...` before release.
+
 ## 3.3.6
 
 - Groups account settings, credentials and Telegram links into tabs in the user editor.
