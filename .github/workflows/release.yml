@@ -1,0 +1,98 @@
+name: release
+
+# Publishes release v<VERSION> when code lands on main, when a matching tag
+# is pushed, or when run manually. If that release already exists, the build
+# still runs (vet/test/shellcheck) but publishing is skipped.
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Read VERSION and check any tag matches it
+        id: version
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${version}" >> "$GITHUB_OUTPUT"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match VERSION (${version})." >&2
+            exit 1
+          fi
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Download modules
+        working-directory: panel
+        run: go mod download
+
+      - name: Vet and test
+        working-directory: panel
+        run: |
+          go vet ./...
+          go test ./...
+
+      - name: Check the installer script
+        run: |
+          bash -n install.sh
+          shellcheck -S warning install.sh
+
+      - name: Build linux binaries and checksums
+        working-directory: panel
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          mkdir -p ../dist
+          for arch in amd64 arm64; do
+            CGO_ENABLED=0 GOOS=linux GOARCH="${arch}" go build -trimpath \
+              -ldflags "-s -w -X main.version=${TAG}" \
+              -o "../dist/hakhamaneh-panel-linux-${arch}" .
+          done
+          cp ../install.sh ../dist/install.sh
+          cd ../dist
+          sha256sum hakhamaneh-panel-linux-amd64 hakhamaneh-panel-linux-arm64 install.sh > checksums.txt
+          cat checksums.txt
+          ./hakhamaneh-panel-linux-amd64 version
+
+      - name: Check whether the release already exists
+        id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release ${TAG} already exists; skipping publish."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish the release
+        if: steps.existing.outputs.exists != 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: Hakhamaneh Tunnel ${{ steps.version.outputs.tag }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/hakhamaneh-panel-linux-amd64
+            dist/hakhamaneh-panel-linux-arm64
+            dist/install.sh
+            dist/checksums.txt
