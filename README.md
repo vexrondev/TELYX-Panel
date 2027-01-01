@@ -1,146 +1,163 @@
-# TELYX
+# Hakhamaneh Tunnel — هخامنش تانل
 
-TELYX is a Go MTProto proxy for Telegram with a Persian and English web panel.
-The sign-in and panel designs are embedded in the Go binary. The panel reads
-live counters and manages the accounts used by the same proxy process.
+Reverse-tunnel manager for an **EU server** and an **Iran server**, with a web control panel.
 
-## Linux installation
+- Repository: https://github.com/vexrondev/hakhamaneh-tunnel
+- The management menu is a Bash script (`install.sh`).
+- The panel is a single Go program. Its only external dependencies (quic-go
+  and golang.org/x/crypto, used by Random Tunnel) are listed in
+  `panel/go.mod`; the downloadable source archive also vendors them in
+  `panel/vendor`, so that copy builds offline with `go build ./...` in
+  `panel/`. The web images are stored base64-encoded (`panel/web/*.b64`) so
+  the repository contains only text files; the panel decodes them at startup.
 
-On a Linux server with systemd, run this single command:
+## Requirements
+
+- A server running **Debian or Ubuntu** (x86_64 or arm64), with root access.
+- A domain name pointing to the server, or the server's public IP address.
+- Port 80 (for the domain certificate) and the panel port (default `8443`) open in the firewall.
+
+## Install
+
+This repository is private, so installation needs your own GitHub token.
+Create a fine-grained token that can read only this repository:
+
+1. GitHub → Settings → Developer settings → Personal access tokens →
+   Fine-grained tokens → Generate new token.
+2. Repository access: **Only select repositories** → `hakhamaneh-tunnel`.
+3. Repository permissions: **Contents: Read-only**. Nothing else.
+4. Copy the token and keep it private; never post it anywhere.
+
+Log in to the server as `root`, put the token in `HT_TOKEN` (replace
+`<TOKEN>` with your token) and run:
 
 ```bash
-sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/vexrondev/TELYX-Panel/main/install.sh)"
+export HT_TOKEN='<TOKEN>'
+bash <(curl -fsSL -H "Authorization: Bearer $HT_TOKEN" https://raw.githubusercontent.com/vexrondev/hakhamaneh-tunnel/main/install.sh)
 ```
 
-The installer shows an English menu:
+The installer reads `HT_TOKEN` from the environment only; it never prints
+or stores it. For later updates from the management menu, export it again
+and keep it through sudo:
+
+```bash
+export HT_TOKEN='<TOKEN>'
+sudo -E hakhamaneh-tunnel
+```
+
+If the repository is ever made public, the same command works without a
+token: `bash <(curl -fsSL https://raw.githubusercontent.com/vexrondev/hakhamaneh-tunnel/main/install.sh)`.
+
+Then choose **1 Install** and answer the questions. On a server that already
+has an installation under the previous name, **1 Install** migrates it instead
+(see *Upgrading from the previous name*); on a half-finished or stopped
+installation it repairs it; if the panel is already installed and running it
+says so and changes nothing.
+
+1. **Server address**: a domain name, or the server's IPv4 address.
+2. **Panel port**: press Enter to keep `8443`.
+3. **Administrator account**: choose a username and a password of at least 12 characters.
+4. The panel service starts automatically.
+
+Then create a tunnel on each server: an **Iran** tunnel on the Iran server and an **EU** tunnel on the EU server, with the same bridge port, sync port and **tunnel secret** on both sides. The secret protects the tunnel ports, so only your two servers can use them. Use the panel's Generate button on one server and paste the same secret on the other.
+
+### Several EU servers to one Iran server
+
+Create **one tunnel per EU server**: on the Iran server, one Iran tunnel for each EU server, and on each EU server its matching EU tunnel. Every tunnel needs its **own bridge/sync ports** (the panel suggests a free pair automatically) and the same secret on both of its sides (use a different secret for each tunnel). Port 80 is reserved for certificate issuance and renewal and cannot be used by a tunnel. Upgrade all servers together so every side runs the same version.
+
+If two EU servers run a service on the same port (for example 443 on each), only one tunnel can forward that port on the Iran server. The panel shows a clear conflict note on the other tunnel naming the tunnel that owns the port, and that tunnel takes the port over automatically if the owner stops. To forward the same service from several EU servers at once, give the service a different port on each EU server.
+
+### Random Tunnel (تانل رندوم)
+
+Random Tunnel is a separate core in its own panel section. Instead of one
+fixed path it keeps **twelve paths** between the two servers and always
+uses the best one. The paths are listed in the panel's preference order;
+`B` is the tunnel's base port:
+
+| Path | Port | When it helps |
+|---|---|---|
+| tcp-mux | TCP B | Normal conditions (multiplexed streams over one TCP connection) |
+| h2 | TCP B+6 | Looks like HTTP/2 web traffic, for when raw paths are blocked or throttled |
+| wss | TCP B+1 | Plain TLS gets reset (WebSocket over TLS) |
+| grpc | TCP B+7 | gRPC framing over HTTP/2, for networks that only pass web services |
+| quic | UDP B+2 | Heavy TCP loss while UDP is open |
+| trojan | TCP B+8 | Looks like ordinary HTTPS |
+| noise | TCP B+3 | TLS or certificate trouble (Noise-style encrypted channel) |
+| ssh | TCP B+11 | SSH channel, for when only SSH is allowed |
+| rudp | UDP B+4 | Extreme loss while UDP is open (reliable UDP) |
+| shadowsocks | TCP B+9 | Lightweight AEAD encryption, for when TLS has trouble on the path |
+| noise-udp | UDP B+10 | Noise encryption over UDP, for when TCP suffers loss |
+| tcp | TCP B+5 | Survival mode (plain TCP per connection, with retries) |
+
+To connect two servers: on the **Iran** panel open **تانل رندوم**, create a
+tunnel (foreign server address, base port, secret), copy the **pairing
+code**, then on the **foreign** panel create a Random Tunnel and paste the
+code. Start the foreign side, then press **Start** on the Iran side: it
+tests every path (connectivity and ping), scores them, uses the best, and
+switches automatically to an alternative path if the active one drops —
+with hysteresis so it does not flap between paths. If every path fails it
+backs off and keeps retrying. Both servers must be upgraded together to
+this version for Random Tunnel — an older panel on either side does not
+know all twelve paths; the normal tunnels are unaffected.
+
+Each Random Tunnel uses **twelve consecutive ports** from its base port
+`B`: open **TCP B, B+1, B+3, B+5, B+6, B+7, B+8, B+9, B+11** and
+**UDP B+2, B+4, B+10** in the foreign server's firewall. Every path is authenticated with the tunnel secret; there is no
+unauthenticated path. Forwarded service ports follow the same ownership
+rules as normal tunnels: if another tunnel already forwards a port, the
+panel names the owner instead of failing silently.
+
+Open the panel in a browser:
+
+```
+https://YOUR-SERVER-ADDRESS:8443
+```
+
+If you used an IP address, the browser shows a warning because the certificate is self-signed. This is expected; continue to the panel.
+
+## Management menu
+
+Run this command on the server at any time:
+
+```bash
+sudo hakhamaneh-tunnel
+```
 
 | Option | What it does |
-| --- | --- |
-| 1) Install | Installs Go and Caddy if needed, builds TELYX, starts the services, and creates a random panel username and password. The summary shows the panel address, username and password once. |
-| 2) Change panel username and password | Replaces the login. The old login stops working immediately. |
-| 3) Update TELYX | Updates from the extracted source or the latest GitHub release. The update keeps accounts and settings and rolls back if TELYX fails to start. |
-| 4) Uninstall | Asks for confirmation. `n` returns to the menu; `y` removes TELYX completely, including accounts and certificates. |
+|---|---|
+| 1 Install | Installs the panel; also migrates a previous-name installation and repairs a half-finished or stopped one |
+| 2 Update | Updates the panel and the menu (refuses a downgrade; rolls back if the new panel does not start) |
+| 3 Change admin username and password | Changes the panel login |
+| 4 Uninstall | Removes the panel, its settings, **every tunnel profile and all running tunnels** |
+| 5 Logs | Shows the panel logs |
+| 6 Exit | Closes the menu |
 
-### HTTPS for the panel
+## Releases
 
-The installer asks whether you have a domain name pointing to this server:
+Each version is published under **Releases** with the files `hakhamaneh-panel-linux-amd64`, `hakhamaneh-panel-linux-arm64`, `install.sh` and `checksums.txt`. Before installing a downloaded panel or management menu, the installer verifies its SHA-256 checksum against the `checksums.txt` published in the same release, and downloads are HTTPS-only (redirects to plain HTTP are refused). The checksum proves the file matches what was published in that release; it is not an independent signature. Note the first `install.sh` above is fetched over HTTPS from GitHub and is not checksum-verified before it runs.
 
-- **Yes:** enter the domain. The panel is served at `https://your-domain:8443/`
-  with a certificate issued automatically by Let's Encrypt. Ports 80 and 8443
-  must be reachable from the internet, and the domain must point to the server.
-- **No (default):** the panel is served at `https://<server IP>:8443/` with a
-  self-signed certificate for that IP. Your browser shows a one-time warning;
-  accept it to open the panel.
+## Upgrading from the previous name
 
-The proxy listens on TCP 443. The panel's service listens only on
-`127.0.0.1:8080`; Caddy is the only public HTTPS entry point.
+Older installs used a different name, service and folders. Choosing
+**1 Install** (or **2 Update**) on such a server migrates it automatically:
+the configuration, tunnel profiles and certificates are moved to
+`/etc/hakhamaneh-tunnel` — merged file by file when a partial new folder
+already exists, never overwriting a file that is already there — the old
+service, unit, binaries and menu command are then removed, and tunnels that
+were running are restarted under the new name. Your tunnels, ports and
+secrets keep working. Files that cannot be moved because a file with the same
+name already exists in the new folder are left in the old folder and reported
+with a warning, not deleted; the old credentials note is moved to
+`/root/hakhamaneh-tunnel-admin.txt`, or removed with a warning if a new note
+already exists. If migration is interrupted, running **1 Install** again
+resumes and finishes it.
 
-If you prefer not to use the public HTTPS port, open an SSH tunnel and use
-`http://127.0.0.1:8080/` in your browser:
+**Uninstall** deletes the panel, the configuration, every tunnel profile and
+the credentials notes, and stops all running tunnels. Let's Encrypt
+certificates are kept (they are managed by certbot). BBR and the enlarged
+socket buffers stay active in the running kernel until the next reboot; only
+their persistent settings are removed.
 
-```bash
-ssh -N -L 8080:127.0.0.1:8080 user@your-server
-```
+## Help
 
-### Scripted use
-
-```bash
-sudo bash install.sh --install     # install
-sudo bash install.sh --password    # change username and password
-sudo bash install.sh --update      # update
-sudo bash install.sh --uninstall   # remove completely (asks for confirmation)
-sudo bash install.sh --status      # versions and service state
-sudo bash install.sh --check       # health check of the panel and HTTPS
-```
-
-Optional environment variables: `TELYX_DOMAIN` (domain name), `TELYX_PUBLIC_HOST`
-(server IP when no domain is used), `TELYX_WEB_PORT` (HTTPS port, default 8443),
-`TELYX_PROXY_PORT` (default 443), `TELYX_PORT` (loopback panel port, default 8080),
-`TELYX_ADMIN_USER` and `TELYX_ADMIN_PASSWORD` (choose your own first login),
-`TELYX_BINARY` (use a prebuilt TELYX binary with the package's version) and
-`TELYX_CADDY_BINARY` (use a prebuilt Caddy binary).
-
-Accounts and settings are in `/var/lib/telyx`; configuration and certificates are
-in `/etc/telyx`.
-
-### Upgrade from a source ZIP
-
-On the server with TELYX already installed, extract the ZIP and run these
-commands from the directory containing `install.sh`, `go.mod`, and `VERSION`.
-
-```bash
-sudo bash install.sh --update
-sudo bash install.sh --status
-sudo bash install.sh --check
-```
-
-The installer builds the version in the extracted directory and reuses the
-existing administrator login, proxy accounts, settings, and HTTPS setup.
-It also applies a same-version ZIP when the installed release predates source
-verification or its build inputs differ. Repeating the update with the same
-verified source skips the rebuild.
-The health check confirms that the HTTPS front end serves the installed
-panel revision on builds that report it.
-
-## Source layout
-
-| Path | Purpose |
-| --- | --- |
-| `cmd/telyx/` | Executable and service entry point |
-| `internal/core/` | MTProto listener, authentication and relay |
-| `internal/manage/` | Accounts, limits, usage, settings and management API |
-| `internal/panel/` | Web server, administrator sign-in and session handling |
-| `web/` | Two supplied HTML pages and the offline QR encoder |
-| `install.sh` and `deploy/` | Installer, HTTPS front end setup and systemd service template |
-
-The repository contains source, tests, and notices. Runtime state and built
-binaries are ignored by Git.
-
-## Proxy and panel behavior
-
-- TELYX uses the `dd` padded-intermediate MTProto transport. Client links and QR codes use the
-  configured public endpoint. A password for the administration panel is
-  independent of each proxy account secret.
-- The panel manages account expiry, traffic quota, periodic quota reset,
-  simultaneous connection and active IP limits, per-connection speed limits,
-  secret rotation, and bulk actions. Traffic and quota counters use decimal
-  GB. Reset periods and traffic history use UTC. Traffic is checkpointed
-  every five seconds and saved on a graceful shutdown.
-- Sponsor setup uses a 32-character tag issued by `@MTProxybot` for the public
-  proxy endpoint and its promotion channel. Keep the existing padded `dd` client link.
-  New connections for an account with an assigned or default sponsor send that
-  tag to Telegram's Middle Proxy. Other accounts use the direct Telegram route.
-  If the Middle Proxy setup fails or times out before a client packet is sent,
-  the connection uses direct routing without a sponsor. Requests already sent
-  to Telegram are not replayed. A routed status means Telegram's Middle Proxy
-  answered a tagged connection. Channel visibility is decided by Telegram and
-  should be checked with a client account that is not already subscribed.
-- The sponsor route uses the public endpoints returned by `core.telegram.org`.
-  Access to its HTTPS configuration and the Middle Proxy TCP ports is needed to
-  refresh and route successfully. If the relay uses NAT, the configured public
-  host is used when it is a literal IP. For a hostname behind NAT, set
-  `TELYX_MIDDLE_PUBLIC_IP` to the relay's public egress IP in the service
-  environment. The Middle Proxy handshake also requires NAT to preserve the
-  outbound TCP source port and the server clock to be accurate.
-- The Telegram bot screen verifies bot
-  credentials and can send a requested test message. It does not run a
-  background bot or store the bot token.
-- A separate 2FA option is not implemented. Keep administrative access behind
-  the default loopback listener and forward it over SSH.
-
-## Development
-
-```bash
-go test ./...
-go vet ./...
-mkdir -p bin
-go build -o bin/telyx ./cmd/telyx
-read -rs -p "Administrator password: " telyx_password
-printf '\n'
-printf '%s\n' "$telyx_password" | ./bin/telyx set-password --state-dir ./state --user admin --password-stdin
-unset telyx_password
-./bin/telyx serve --state-dir ./state --panel-addr 127.0.0.1:8080 \
-  --proxy-addr 127.0.0.1:1443 --public-host 127.0.0.1
-```
-
-See [NOTICE.md](NOTICE.md) for the third-party components and their terms.
+If the installation stops with an error, open an issue in this repository and include the error message. Never post your administrator password or any private key.

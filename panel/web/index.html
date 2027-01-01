@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex, nofollow">
+<title>HAKHAMANESH Tunnel Panel</title>
+<link rel="stylesheet" href="/app.css">
+<link rel="icon" href="/logo.png">
+</head>
+<body>
+
+<!-- ======================= LOGIN ======================= -->
+<section id="login" class="login">
+  <div class="bgimg" aria-hidden="true"></div>
+  <div class="veil" aria-hidden="true"></div>
+  <div class="brand" aria-hidden="true">
+    <img src="/emblem.webp" alt="">
+    <h1 class="latin">HAKHAMANESH</h1>
+    <div class="sub latin">TUNNEL PANEL</div>
+    <div class="motto" id="brandMotto">قدرت &nbsp;•&nbsp; امنیت &nbsp;•&nbsp; اتصال</div>
+    <div class="orn">◆</div>
+  </div>
+  <div class="lg-card" id="lgCard">
+    <div class="lang lg-lang" role="group" aria-label="Language"><button type="button" class="lang-opt" data-set-lang="en" aria-pressed="false">English</button><button type="button" class="lang-opt" data-set-lang="fa" aria-pressed="false">فارسی</button></div>
+    <div class="lg-head">
+      <img src="/emblem.webp" alt="" class="lg-logo">
+      <h2 class="latin">HAKHAMANESH</h2>
+      <div class="sub latin">TUNNEL PANEL</div>
+      <p><span data-i18n="welcome">Welcome Back</span><br><span data-i18n="login_sub">Sign in to manage your tunnels</span></p>
+    </div>
+    <form id="loginForm" class="stack" novalidate>
+      <label class="field">
+        <span data-i18n="username">Username</span>
+        <div class="in-wrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+          <input id="lgUser" name="username" lang="en" dir="ltr" inputmode="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" autofocus data-i18n-ph="username_ph" placeholder="Username">
+        </div>
+      </label>
+      <label class="field">
+        <span data-i18n="password">Password</span>
+        <div class="in-wrap has-eye">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <input id="lgPass" name="password" lang="en" dir="ltr" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" data-i18n-ph="password_ph" placeholder="Password">
+          <button type="button" id="eye" class="eye" aria-pressed="false" data-i18n="show">Show</button>
+        </div>
+      </label>
+      <p id="lgMsg" class="lg-msg" role="alert"></p>
+      <button id="lgBtn" class="lg-btn" type="submit" data-i18n="sign_in">Sign In</button>
+    </form>
+    <p class="lg-ver">HAKHAMANESH TUNNEL PANEL</p>
+  </div>
+</section>
+
+<!-- ======================= APP ======================= -->
+<div id="app" hidden>
+  <aside class="side" id="side">
+    <div class="brand">
+      <img src="/emblem.webp" alt="">
+      <h2 class="latin">HAKHAMANESH</h2>
+      <div class="sub latin">TUNNEL PANEL</div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Sections"></nav>
+    <div class="side-foot">
+      <div class="lang side-lang" role="group" aria-label="Language"><button type="button" class="lang-opt" data-set-lang="en" aria-pressed="false">English</button><button type="button" class="lang-opt" data-set-lang="fa" aria-pressed="false">فارسی</button></div>
+      <button type="button" class="logout" id="logoutBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M14 8l4 4-4 4M18 12H9"/></svg>
+        <span id="logoutText">Sign out</span>
+      </button>
+      <div class="ver"><span id="verText">v—</span></div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+  <div class="main">
+    <header class="top">
+      <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="Menu" aria-controls="side" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="searchBox" type="search" autocomplete="off" spellcheck="false" data-i18n-ph="search_ph" placeholder="Search the panel…">
+      </div>
+      <div class="top-r">
+        <div class="clock"><b id="clockTime">--:--</b><span id="clockDate"></span></div>
+        <span class="pill" id="conn"><i class="dot" id="connDot"></i><span id="connText"></span></span>
+        <div class="lang" role="group" aria-label="Language"><button type="button" class="lang-opt" data-set-lang="en" aria-pressed="false">English</button><button type="button" class="lang-opt" data-set-lang="fa" aria-pressed="false">فارسی</button></div>
+        <div class="adminchip"><span class="av"><img src="/emblem.webp" alt=""></span><b id="adminName">admin</b></div>
+      </div>
+    </header>
+    <div class="page-head">
+      <h1 id="pageTitle"></h1>
+      <p class="sub" id="pageSub"></p>
+    </div>
+    <main class="content" id="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<dialog id="confirmDlg" aria-labelledby="cTitle">
+  <form method="dialog" class="dlg-form">
+    <div class="dlg-b"><h3 id="cTitle"></h3><p class="muted" id="cBody"></p></div>
+    <div class="dlg-f">
+      <button class="btn plain" value="cancel" type="submit" id="cCancel">Cancel</button>
+      <button class="btn danger" id="cOk" value="ok" type="submit"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="logsDlg" class="wide" aria-labelledby="lTitle">
+  <div class="dlg-b">
+    <div class="row between"><h3 id="lTitle"></h3><button type="button" class="icon-btn" data-close aria-label="Close">×</button></div>
+    <pre class="log" id="lBody"></pre>
+  </div>
+  <div class="dlg-f">
+    <button type="button" class="btn plain" id="lReload">Reload</button>
+    <button type="button" class="btn primary" data-close id="lDone">Done</button>
+  </div>
+</dialog>
+
+<noscript><p style="padding:24px;text-align:center">Hakhamaneh Tunnel panel needs JavaScript. / پنل هخامنش تانل به جاوااسکریپت نیاز دارد.</p></noscript>
+<script src="/app.js"></script>
+</body>
+</html>
